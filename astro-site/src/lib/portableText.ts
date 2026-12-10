@@ -5,7 +5,7 @@
 // for factBox sin illustrasjon — ikke lenger avhengighetsfri, men fortsatt
 // uten eksterne pakker utover resten av prosjektet.
 
-import { videoWithCoverHtml, exerciseMeta } from "./videoCover";
+import { videoWithCoverHtml, exerciseMeta, posterTimeFor } from "./videoCover";
 import { urlForImage } from "./sanityImage";
 
 type PortableSpan = {
@@ -134,14 +134,14 @@ function renderExerciseVideo(block: PortableBlock): string {
   const name = exerciseName(first.title) || "Øvelsen";
   const sideText = (ex: { side?: string }) => (SIDE_LABEL[ex.side ?? ""] ?? "").toLowerCase();
   const media = first.video
-    ? videoWithCoverHtml({ src: first.video, title: name, side: list.length > 1 ? SIDE_LABEL[first.side ?? ""] : undefined, meta: exerciseMeta(first.stepCount, first.duration), posterTime: first.posterTime ?? undefined })
+    ? videoWithCoverHtml({ src: first.video, title: name, side: list.length > 1 ? SIDE_LABEL[first.side ?? ""] : undefined, meta: exerciseMeta(first.stepCount, first.duration), posterTime: posterTimeFor(first.slug, first.posterTime) })
     : `<div class="exv-soon">Video kommer snart</div>`;
   const head = `<div class="exv-head"><span class="exv-kicker">Film av øvelsen</span><span class="exv-title">${escapeHtml(name)}${
     list.length > 1 ? `<span class="exv-current">, ${escapeHtml(sideText(first))}</span>` : ""
   }</span></div>`;
   const buttons = list.length > 1
     ? `<div class="exv-picker"><span class="exv-picker-label" id="exv-l-${escapeHtml(first.slug ?? "")}">Velg side</span><div class="exv-sides" role="group" aria-labelledby="exv-l-${escapeHtml(first.slug ?? "")}">${list
-        .map((ex) => `<button type="button" class="exv-side${ex === first ? " is-active" : ""}" aria-pressed="${ex === first}" data-side="${escapeHtml(ex.side ?? "")}" data-side-text="${escapeHtml(sideText(ex))}" data-video="${ex.video ? escapeHtml(ex.video) : ""}" data-name="${escapeHtml(name)}" data-side-label="${escapeHtml(SIDE_LABEL[ex.side ?? ""] ?? "")}" data-meta="${escapeHtml(exerciseMeta(ex.stepCount, ex.duration))}" data-poster="${ex.posterTime ?? ""}">${escapeHtml(SIDE_LABEL[ex.side ?? ""] ?? ex.title ?? "")}</button>`)
+        .map((ex) => `<button type="button" class="exv-side${ex === first ? " is-active" : ""}" aria-pressed="${ex === first}" data-side="${escapeHtml(ex.side ?? "")}" data-side-text="${escapeHtml(sideText(ex))}" data-video="${ex.video ? escapeHtml(ex.video) : ""}" data-name="${escapeHtml(name)}" data-side-label="${escapeHtml(SIDE_LABEL[ex.side ?? ""] ?? "")}" data-meta="${escapeHtml(exerciseMeta(ex.stepCount, ex.duration))}" data-poster="${posterTimeFor(ex.slug, ex.posterTime) ?? ""}">${escapeHtml(SIDE_LABEL[ex.side ?? ""] ?? ex.title ?? "")}</button>`)
         .join("")}</div></div>`
     : "";
   const links = list

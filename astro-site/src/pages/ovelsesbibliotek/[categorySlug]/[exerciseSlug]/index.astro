@@ -1,5 +1,5 @@
 ---
-import { videoWithCoverHtml, exerciseMeta } from "../../../../lib/videoCover";
+import { videoWithCoverHtml, exerciseMeta, posterTimeFor } from "../../../../lib/videoCover";
 import Layout from "../../../../layouts/Layout.astro";
 import MediaPlaceholder from "../../../../components/MediaPlaceholder.astro";
 import { sanityClient } from "sanity:client";
@@ -88,7 +88,7 @@ const coverHtml = mediaUrl && isVideo
       title: (exercise.title ?? "").replace(/\s*[–-]\s*(høyre|venstre)\s*$/i, "").trim() || exercise.title,
       side: exercise.side === "hoyre" ? "Høyre side" : exercise.side === "venstre" ? "Venstre side" : undefined,
       meta: exerciseMeta(exercise.stepCount, exercise.duration),
-      posterTime: exercise.posterTime ?? undefined,
+      posterTime: posterTimeFor(exerciseSlug, exercise.posterTime),
       extraClass: "media-cover",
     })
   : "";
