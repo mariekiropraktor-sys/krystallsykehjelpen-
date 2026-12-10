@@ -15,7 +15,10 @@ if (document.getElementById("em-root")) {
     // Tettere utsnitt: buegangen og øyet side om side, uten det lille hodeikonet
     // (hodet ser man i filmen).
     scene.setAttribute("viewBox", "20 35 560 415");
-    document.getElementById("em-eye")?.setAttribute("transform", "translate(482 235) scale(1.35)");
+    // Øyet vises slik det ser ut i filmen (sett fra hodeenden, ansiktet opp-ned),
+    // så pilene peker mot samme side som i filmen. Dreining 180° endrer ikke
+    // retningen på vridningen, bare hvor den vises.
+    document.getElementById("em-eye")?.setAttribute("transform", "translate(482 235) rotate(180) scale(1.35)");
     if (degEl) pip.appendChild(degEl);
     pip.appendChild(scene);
   }

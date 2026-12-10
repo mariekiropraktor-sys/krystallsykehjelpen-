@@ -53,7 +53,7 @@ const GUIDES: Record<string, VideoGuide> = {
     steps: [
       { t: 0, deg: "Hodet 45° mot høyre", overlay: { kind: "ring", cx: 368, cy: 175, rx: 115, ry: 32, turn: 45, label: "45°" } },
       { t: 2.9, deg: "45° mot høyre, 30° bakover" },
-      { t: 11.9, deg: "90° mot venstre" },
+      { t: 13.4, deg: "90° mot venstre" },
       { t: 22.7, deg: "135° mot venstre" },
       { t: 34.9, deg: "Sitt rolig" },
     ],
@@ -61,7 +61,7 @@ const GUIDES: Record<string, VideoGuide> = {
     // hodet er snudd: 45° mot høyre → 45° mot venstre (90° vridning) → 135° mot
     // venstre når hun ruller over (nesa skrått ned). Buen ligger mellom strekene.
     track: { cx: 400, cy: 975, ref: -6, start: -6, from: 4.3, to: 34.9,
-      keys: [[4.3, 39], [11.9, 39], [14.4, -51], [22.7, -51], [26.2, -141]] },
+      keys: [[4.3, 39], [13.4, 39], [15.9, -51], [22.7, -51], [26.2, -141]] },
   },
   "epley-venstre": {
     duration: 34.5,
@@ -70,12 +70,12 @@ const GUIDES: Record<string, VideoGuide> = {
     steps: [
       { t: 0, deg: "Hodet 45° mot venstre", overlay: { kind: "ring", cx: 296, cy: 250, rx: 115, ry: 32, turn: -45, label: "45°" } },
       { t: 3.1, deg: "45° mot venstre, 30° bakover" },
-      { t: 10.3, deg: "90° mot høyre" },
+      { t: 11.8, deg: "90° mot høyre" },
       { t: 18.5, deg: "135° mot høyre" },
       { t: 30.5, deg: "Sitt rolig" },
     ],
     track: { cx: 248, cy: 980, ref: 13, start: 13, from: 4.5, to: 30.5,
-      keys: [[4.5, -32], [10.3, -32], [12.8, 58], [18.5, 58], [22, 148]] },
+      keys: [[4.5, -32], [11.8, -32], [14.3, 58], [18.5, 58], [22, 148]] },
   },
 };
 
