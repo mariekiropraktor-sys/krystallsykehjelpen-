@@ -98,7 +98,7 @@ const coverHtml = mediaUrl && isVideo
   : "";
 // Epley: krystallmodellen ved siden av filmen, som følger filmens steg.
 const mediaHtml = coverHtml && hasEarModel(exerciseSlug)
-  ? `<div class="media-duo"><div class="film-stack"><div class="media-main">${coverHtml}</div><div class="em-pip em" aria-hidden="true"><p class="em-pip-h">Hva skjer i øret</p></div></div><div class="exv-model"><p class="exv-model-intro">Kortet øverst i filmen viser bakre buegang i øret du behandler, og hvordan den snus når du gjør øvelsen. De små kulene er krystallene. De ruller alltid ned mot det laveste punktet, og målet er å få dem ut i utriculus, der de ikke gir svimmelhet. Øyet viser rykningene (nystagmus) du kan merke når krystallene beveger seg.</p>${EAR_MODEL_HTML}</div></div>`
+  ? `<div class="media-duo"><div class="film-stack"><div class="media-main">${coverHtml}</div><div class="em-pip em" aria-hidden="true"><p class="em-pip-h">Hva skjer i øret</p><p class="em-pip-g"><span aria-hidden="true">↓</span> Tyngdekraft</p></div></div><div class="exv-model"><p class="exv-model-intro">Kortet øverst i filmen viser bakre buegang i øret du behandler, og hvordan den snus når du gjør øvelsen. De små kulene er krystallene. De ruller alltid ned mot det laveste punktet, og målet er å få dem ut i utriculus, der de ikke gir svimmelhet. Øyet viser rykningene (nystagmus) du kan merke når krystallene beveger seg.</p>${EAR_MODEL_HTML}</div></div>`
   : coverHtml;
 ---
 

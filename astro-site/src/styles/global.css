@@ -256,3 +256,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .em-pip .em-pip-h { position: absolute; top: 9px; left: 12px; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 0.82rem; color: var(--navy); line-height: 1.2; }
 .em-pip #em-head { display: none; }
 .exv-model { padding-top: 14px; }
+/* «Tyngdekraft» som egen merkelapp nede til venstre i modellen (pila i tegningen skjules) */
+.em-pip .svgm { display: none; }
+.em-pip .em-pip-g { position: absolute; left: 12px; bottom: 6px; margin: 0; font-weight: 700; font-size: 0.78rem; color: var(--navy); text-shadow: 0 0 6px #fff, 0 0 2px #fff; }
