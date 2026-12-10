@@ -193,6 +193,7 @@ function trackSvg(tr: Track): string {
   return `<g class="vg-track" data-from="${tr.from}" data-to="${tr.to}" data-cx="${cx}" data-cy="${cy}" data-ref="${ref}" data-start="${start}" data-keys="${keys}">`
     + `<path class="vg-ln vg-ref" d="M${cx} ${cy} L${f(rx)} ${f(ry)}"/>`
     + `<path class="vg-arc vg-first" d="${arc(cx, cy, 150, ref, start)}"/>`
+    + `<path class="vg-ln vg-origin" d="M${cx} ${cy} L${f(px)} ${f(py)}"/>`
     + `<path class="vg-arc vg-main" d=""/>`
     + `<path class="vg-ln vg-pointer" d="M${cx} ${cy} L${f(px)} ${f(py)}"/>`
     + `<circle class="vg-dot" cx="${cx}" cy="${cy}" r="7"/>`

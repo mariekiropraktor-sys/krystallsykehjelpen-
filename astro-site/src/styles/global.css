@@ -236,5 +236,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 /* Sammenhengende vinkelmåler (Epley): vises mens man ligger, beveger seg med filmen */
 .vg-track { opacity: 0; transition: opacity 0.4s ease; }
 .vg-track.on { opacity: 1; }
-.vg-first { opacity: 0.35; transition: opacity 0.4s ease; }
-.vg-track.first .vg-first { opacity: 1; }
+/* Stiplet linje og første bue (45°) vises bare før hodet snus videre */
+.vg-track .vg-ref, .vg-track .vg-first { opacity: 0; transition: opacity 0.4s ease; }
+.vg-track.first .vg-ref, .vg-track.first .vg-first { opacity: 1; }
+.vg-track .vg-tlab { transition: opacity 0.25s ease; }

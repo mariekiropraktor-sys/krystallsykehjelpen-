@@ -124,17 +124,20 @@ const ogImage = new URL(image ?? DEFAULT_OG_IMAGE, Astro.site).href;
       const [px, py] = P(cx, cy, 270, a);
       g.querySelector(".vg-pointer")?.setAttribute("d", `M${cx} ${cy} L${px.toFixed(1)} ${py.toFixed(1)}`);
       g.querySelector(".vg-main")?.setAttribute("d", arcD(cx, cy, 150, start, a));
-      // Tallet: 45° mens hodet står i første stilling, så vinkelen hodet er snudd siden da.
+      // Før hodet snus videre: stiplet linje rett frem, pil på 45° og «45°».
+      // Når hodet snus: pilen etterlater en hel strek der den sto (45°), og buen
+      // mellom de to strekene vokser sammenhengende til 90° og videre til 135°.
       const turned = Math.abs(a - start);
+      const moved = turned > 1;
+      g.classList.toggle("first", !moved);
       const lab = g.querySelector<SVGGElement>(".vg-tlab");
       const txt = lab?.querySelector("text");
       if (lab && txt) {
-        const showFirst = turned < 45;
-        g.classList.toggle("first", showFirst);
-        const mid = showFirst ? (ref + start) / 2 : (start + a) / 2;
+        lab.style.opacity = moved && turned < 45 ? "0" : "1";
+        const mid = moved ? (start + a) / 2 : (ref + start) / 2;
         const [lx, ly] = P(cx, cy, 215, mid);
         lab.setAttribute("transform", `translate(${lx.toFixed(1)} ${ly.toFixed(1)})`);
-        txt.textContent = showFirst ? "45°" : `${Math.round(turned / 5) * 5}°`;
+        txt.textContent = moved ? `${Math.round(turned / 5) * 5}°` : "45°";
       }
     }
     let trackRaf = 0;
