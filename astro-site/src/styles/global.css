@@ -232,3 +232,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 /* Teksten øverst i filmen ville havnet bak modellen; samme info står i merkelappen. */
 .film-stack .vg-note { display: none; }
 @media (prefers-reduced-motion: reduce) { .em-pip { transition: none; } }
+
+/* Sammenhengende vinkelmåler (Epley): vises mens man ligger, beveger seg med filmen */
+.vg-track { opacity: 0; transition: opacity 0.4s ease; }
+.vg-track.on { opacity: 1; }
+.vg-first { opacity: 0.35; transition: opacity 0.4s ease; }
+.vg-track.first .vg-first { opacity: 1; }

@@ -26,8 +26,20 @@ interface GuideStep {
   overlay?: Overlay;
 }
 
+// Én sammenhengende vinkelmåler gjennom hele liggende del av manøveren:
+// pilen og buen følger filmens tid og glir rolig fra vinkel til vinkel,
+// slik krystallene beveger seg sammenhengende i buegangen.
+interface Track {
+  cx: number; cy: number; // dreiepunkt (hodet) i filmens piksler
+  ref: number; // stiplet referanselinje: hodet rett frem langs kroppen
+  start: number; // der hodet står etter første vridning (45°)
+  keys: [number, number][]; // [sekund i filmen, pilens vinkel]
+  from: number; to: number; // når måleren vises
+}
+
 interface VideoGuide {
   steps: GuideStep[];
+  track?: Track;
   duration: number;
   model?: "epley"; // krystallmodellen ved siden av filmen følger stegene
   side?: 1 | -1; // 1 = høyre, -1 = venstre (for modellen)
@@ -40,12 +52,14 @@ const GUIDES: Record<string, VideoGuide> = {
     side: 1,
     steps: [
       { t: 0, deg: "Hodet 45° mot høyre", overlay: { kind: "ring", cx: 368, cy: 175, rx: 115, ry: 32, turn: 45, label: "45°" } },
-      { t: 2.9, deg: "45° mot høyre, 30° bakover", overlay: { kind: "angle", cx: 420, cy: 985, ref: -8, ang: 37, label: "45°", note: "Hodet 30° bakover" } },
-      { t: 11.9, deg: "90° mot venstre", overlay: { kind: "angle", cx: 384, cy: 970, ref: -4, ang: -49, from: 41, label: "90°" } },
-      // Bygger videre på steg 3: pilen flyttes 45° til, totalt 135° fra startstillingen.
-      { t: 22.7, deg: "135° mot venstre", overlay: { kind: "angle", cx: 384, cy: 970, ref: -4, ang: -94, from: -49, arcFrom: 41, label: "135°", prevLabel: "90°", note: "Nesa skrått ned mot gulvet" } },
+      { t: 2.9, deg: "45° mot høyre, 30° bakover" },
+      { t: 11.9, deg: "90° mot venstre" },
+      { t: 22.7, deg: "135° mot venstre" },
       { t: 34.9, deg: "Sitt rolig" },
     ],
+    // 45° mot høyre → 90° over mot venstre → 45° til (135° totalt) når hun ruller over.
+    track: { cx: 400, cy: 975, ref: -6, start: 39, from: 4.3, to: 34.9,
+      keys: [[4.3, 39], [11.9, 39], [14.4, -51], [22.7, -51], [26.2, -96]] },
   },
   "epley-venstre": {
     duration: 34.5,
@@ -53,11 +67,13 @@ const GUIDES: Record<string, VideoGuide> = {
     side: -1,
     steps: [
       { t: 0, deg: "Hodet 45° mot venstre", overlay: { kind: "ring", cx: 296, cy: 250, rx: 115, ry: 32, turn: -45, label: "45°" } },
-      { t: 3.1, deg: "45° mot venstre, 30° bakover", overlay: { kind: "angle", cx: 224, cy: 985, ref: 19, ang: -26, label: "45°", note: "Hodet 30° bakover" } },
-      { t: 10.3, deg: "90° mot høyre", overlay: { kind: "angle", cx: 272, cy: 976, ref: 7, ang: 52, from: -38, label: "90°" } },
-      { t: 18.5, deg: "135° mot høyre", overlay: { kind: "angle", cx: 272, cy: 976, ref: 7, ang: 97, from: 52, arcFrom: -38, label: "135°", prevLabel: "90°", note: "Nesa skrått ned mot gulvet" } },
+      { t: 3.1, deg: "45° mot venstre, 30° bakover" },
+      { t: 10.3, deg: "90° mot høyre" },
+      { t: 18.5, deg: "135° mot høyre" },
       { t: 30.5, deg: "Sitt rolig" },
     ],
+    track: { cx: 248, cy: 980, ref: 13, start: -32, from: 4.5, to: 30.5,
+      keys: [[4.5, -32], [10.3, -32], [12.8, 58], [18.5, 58], [22, 103]] },
   },
 };
 
@@ -163,7 +179,25 @@ export function videoGuideSvg(slug?: string | null): string {
       return `<g class="vg-step" data-from="${from}" data-to="${to}">${overlaySvg(st.overlay)}</g>`;
     })
     .join("");
-  return `<svg class="vg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${groups}</svg>`;
+  return `<svg class="vg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${groups}${g.track ? trackSvg(g.track) : ""}</svg>`;
+}
+
+// Startbildet av måleren (pilen på 45°). Skriptet i Layout.astro flytter pil,
+// bue og tall etter filmens tid; arc()/pt() finnes i samme form der.
+function trackSvg(tr: Track): string {
+  const { cx, cy, ref, start } = tr;
+  const [rx, ry] = pt(cx, cy, 270, ref);
+  const [px, py] = pt(cx, cy, 270, start);
+  const [lx, ly] = pt(cx, cy, 215, (ref + start) / 2);
+  const keys = tr.keys.map(([t, a]) => `${t}:${a}`).join(",");
+  return `<g class="vg-track" data-from="${tr.from}" data-to="${tr.to}" data-cx="${cx}" data-cy="${cy}" data-ref="${ref}" data-start="${start}" data-keys="${keys}">`
+    + `<path class="vg-ln vg-ref" d="M${cx} ${cy} L${f(rx)} ${f(ry)}"/>`
+    + `<path class="vg-arc vg-first" d="${arc(cx, cy, 150, ref, start)}"/>`
+    + `<path class="vg-arc vg-main" d=""/>`
+    + `<path class="vg-ln vg-pointer" d="M${cx} ${cy} L${f(px)} ${f(py)}"/>`
+    + `<circle class="vg-dot" cx="${cx}" cy="${cy}" r="7"/>`
+    + `<g class="vg-lab vg-tlab" transform="translate(${f(lx)} ${f(ly)})"><rect x="-60" y="-29" width="120" height="58" rx="29"/><text text-anchor="middle" y="12">45°</text></g>`
+    + `</g>`;
 }
 
 // Data-attributter til filmrammen: tidspunktene for stegene og hvilken modell
