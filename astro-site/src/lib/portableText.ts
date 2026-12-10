@@ -160,7 +160,7 @@ function renderExerciseVideo(block: PortableBlock): string {
   const withModel = !earModelUsed && list.some((ex) => hasEarModel(ex.slug));
   if (withModel) earModelUsed = true;
   const mediaBlock = withModel
-    ? `<div class="exv-duo"><div class="film-stack"><div class="exv-media">${media}</div><div class="em-pip em" aria-hidden="true"></div></div><div class="exv-model"><p class="exv-model-h">Hva skjer i øret</p>${EAR_MODEL_HTML}</div></div>`
+    ? `<div class="exv-duo"><div class="film-stack"><div class="exv-media">${media}</div><div class="em-pip em" aria-hidden="true"></div></div><div class="exv-model"><p class="exv-model-h">Hva skjer i øret</p><p class="exv-model-intro">Kortet øverst i filmen viser bakre buegang i øret du behandler, og hvordan den snus når du gjør øvelsen. De små kulene er krystallene. De ruller alltid ned mot det laveste punktet, og målet er å få dem ut i utriculus, der de ikke gir svimmelhet. Øyet viser rykningene (nystagmus) du kan merke når krystallene beveger seg.</p>${EAR_MODEL_HTML}</div></div>`
     : `<div class="exv-media">${media}</div>`;
   return `<figure class="exercise-video" aria-label="Film: ${escapeHtml(name)}">${head}${buttons}${mediaBlock}<div class="exv-links">${links}</div></figure>`;
 }
