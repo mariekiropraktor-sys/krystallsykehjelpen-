@@ -101,3 +101,47 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   html { scroll-behavior: auto; }
   .btn-primary:hover { transform: none; }
 }
+
+/* ===================================================
+   Øvelsesfilm med forsidebilde (se src/lib/videoCover.ts)
+   Høyden styres av --vcover-h; formatet (stående/liggende)
+   justeres av skriptet i Layout.astro når filmen er lastet.
+=================================================== */
+.vcover-wrap {
+  --vcover-h: min(70vh, 560px);
+  position: relative; height: var(--vcover-h); aspect-ratio: var(--vcover-ar, 9 / 16);
+  max-width: 100%; margin: 0 auto; border-radius: var(--radius); overflow: hidden;
+  background: var(--navy-deep); box-shadow: 0 10px 30px rgba(14, 38, 80, 0.16);
+}
+.vcover-wrap.is-landscape { height: auto; width: 100%; }
+.vcover-video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.vcover {
+  position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; justify-content: space-between;
+  padding: 18px 20px 22px; border: 0; cursor: pointer; text-align: left; color: #fff; font-family: var(--font-body);
+  background:
+    radial-gradient(120% 70% at 85% 10%, rgba(95, 193, 214, 0.28), transparent 60%),
+    radial-gradient(90% 60% at 10% 100%, rgba(37, 100, 120, 0.45), transparent 70%),
+    linear-gradient(165deg, var(--navy-2) 0%, var(--navy) 45%, var(--navy-deep) 100%);
+  transition: opacity 0.25s ease;
+}
+.vcover-top { display: flex; align-items: center; gap: 10px; }
+.vcover-logo { width: 40px; height: 40px; border-radius: 50%; background: #fff; padding: 2px; }
+.vcover-brand { font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; opacity: 0.92; }
+.vcover-mid { display: flex; justify-content: center; }
+.vcover-play {
+  width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; padding-left: 4px;
+  background: #fff; color: var(--navy); box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.vcover:hover .vcover-play, .vcover:focus-visible .vcover-play { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(95, 193, 214, 0.25), 0 8px 24px rgba(0, 0, 0, 0.25); }
+.vcover:focus-visible { outline: 3px solid var(--turquoise); outline-offset: -3px; }
+.vcover-text { display: flex; flex-direction: column; gap: 4px; }
+.vcover-kicker { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--turquoise); }
+.vcover-title { font-family: var(--font-display); font-weight: 600; font-size: 1.55rem; line-height: 1.15; }
+.vcover-side { font-weight: 600; font-size: 1rem; opacity: 0.95; }
+.vcover-meta {
+  align-self: flex-start; margin-top: 8px; font-size: 0.8rem; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.vcover-wrap.is-playing .vcover { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .vcover, .vcover-play { transition: none; } }

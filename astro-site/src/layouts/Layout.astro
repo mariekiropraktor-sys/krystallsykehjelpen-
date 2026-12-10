@@ -72,5 +72,35 @@ const ogImage = new URL(image ?? DEFAULT_OG_IMAGE, Astro.site).href;
   <Footer />
   <BestillValg />
   <Analytics />
+  <script>
+    // Øvelsesfilm med forsidebilde (src/lib/videoCover.ts): trykk på kortet
+    // skjuler det, slår på kontrollene og starter filmen. Lytter på hele
+    // dokumentet, så det virker også når filmen byttes (høyre/venstre side).
+    document.addEventListener("click", (event) => {
+      const cover = (event.target as HTMLElement | null)?.closest?.(".vcover");
+      if (!cover) return;
+      const wrap = cover.closest(".vcover-wrap");
+      const video = wrap?.querySelector("video");
+      if (!wrap || !video) return;
+      wrap.classList.add("is-playing");
+      video.controls = true;
+      video.play().catch(() => {});
+      video.focus();
+    });
+    // Tilpass rammen til filmens faktiske format (stående eller liggende).
+    const fitCover = (video: HTMLVideoElement) => {
+      const wrap = video.closest(".vcover-wrap") as HTMLElement | null;
+      if (!wrap || !video.videoWidth || !video.videoHeight) return;
+      wrap.style.setProperty("--vcover-ar", `${video.videoWidth} / ${video.videoHeight}`);
+      wrap.classList.toggle("is-landscape", video.videoWidth > video.videoHeight);
+    };
+    document.addEventListener("loadedmetadata", (event) => {
+      const video = event.target;
+      if (video instanceof HTMLVideoElement && video.classList.contains("vcover-video")) fitCover(video);
+    }, true);
+    document.querySelectorAll<HTMLVideoElement>(".vcover-video").forEach((video) => {
+      if (video.readyState >= 1) fitCover(video);
+    });
+  </script>
 </body>
 </html>
