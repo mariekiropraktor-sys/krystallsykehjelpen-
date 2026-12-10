@@ -219,7 +219,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .em-pip {
   /* Variant B (valgt av Marie): ingen boks – buegangen og øyet tegnes rett på
      veggen i filmen, med en svak hvit glød så de synes. */
-  position: absolute; top: 2%; left: 6%; right: 6%; height: 32%; z-index: 2; pointer-events: none;
+  position: absolute; top: 1.5%; left: 4%; right: 4%; height: 37%; z-index: 2; pointer-events: none;
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 6px 2px;
   opacity: 0; transform: translateY(-6px); transition: opacity 0.4s ease, transform 0.4s ease;
 }
@@ -259,3 +259,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 /* «Tyngdekraft» som egen merkelapp nede til venstre i modellen (pila i tegningen skjules) */
 .em-pip .svgm { display: none; }
 .em-pip .em-pip-g { position: absolute; left: 12px; bottom: 6px; margin: 0; font-weight: 700; font-size: 0.78rem; color: var(--navy); text-shadow: 0 0 6px #fff, 0 0 2px #fff; }
+/* Merkelappene i modellen (valgt av Marie): mørke «piller» som vinkeltallene,
+   «Hva skjer i øret» midt øverst og «Tyngdekraft» midt nederst. */
+.em-pip .em-pip-h, .em-pip .em-pip-g {
+  position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; margin: 0;
+  background: rgba(22, 56, 117, 0.9); color: #fff; text-shadow: none; padding: 5px 12px; border-radius: 999px;
+  font-family: var(--font-body); font-weight: 700; font-size: 0.76rem; line-height: 1.2;
+}
+.em-pip .em-pip-h { top: 6px; bottom: auto; }
+.em-pip .em-pip-g { bottom: 4px; top: auto; }
+.em-pip svg { margin: 24px 0 22px; }
