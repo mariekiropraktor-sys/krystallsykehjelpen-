@@ -25,11 +25,15 @@ interface GuideStep {
 interface VideoGuide {
   steps: GuideStep[];
   duration: number;
+  model?: "epley"; // krystallmodellen ved siden av filmen følger stegene
+  side?: 1 | -1; // 1 = høyre, -1 = venstre (for modellen)
 }
 
 const GUIDES: Record<string, VideoGuide> = {
   "epley-hoyre": {
     duration: 39.1,
+    model: "epley",
+    side: 1,
     steps: [
       { t: 0, overlay: { kind: "ring", cx: 368, cy: 175, rx: 115, ry: 32, turn: 45, label: "45°" } },
       { t: 2.9, overlay: { kind: "angle", cx: 420, cy: 985, ref: -8, ang: 37, label: "45°", note: "Hodet 30° bakover" } },
@@ -40,6 +44,8 @@ const GUIDES: Record<string, VideoGuide> = {
   },
   "epley-venstre": {
     duration: 34.5,
+    model: "epley",
+    side: -1,
     steps: [
       { t: 0, overlay: { kind: "ring", cx: 296, cy: 250, rx: 115, ry: 32, turn: -45, label: "45°" } },
       { t: 3.1, overlay: { kind: "angle", cx: 224, cy: 985, ref: 19, ang: -26, label: "45°", note: "Hodet 30° bakover" } },
@@ -124,4 +130,16 @@ export function videoGuideSvg(slug?: string | null): string {
     })
     .join("");
   return `<svg class="vg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${groups}</svg>`;
+}
+
+// Data-attributter til filmrammen: tidspunktene for stegene og hvilken modell
+// (om noen) som skal følge filmen. Leses av src/scripts/filmModelSync.ts.
+export function videoGuideAttrs(slug?: string | null): string {
+  const g = slug ? GUIDES[slug] : undefined;
+  if (!g?.model) return "";
+  return ` data-model="${g.model}" data-side="${g.side ?? 1}" data-cues="${g.steps.map((st) => st.t).join(",")}"`;
+}
+
+export function hasEarModel(slug?: string | null): boolean {
+  return Boolean(slug && GUIDES[slug]?.model === "epley");
 }

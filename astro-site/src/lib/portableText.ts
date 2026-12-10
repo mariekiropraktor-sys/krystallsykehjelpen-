@@ -6,6 +6,8 @@
 // uten eksterne pakker utover resten av prosjektet.
 
 import { videoWithCoverHtml, exerciseMeta, posterTimeFor } from "./videoCover";
+import { hasEarModel } from "./videoGuides";
+import { EAR_MODEL_HTML } from "./earModelMarkup";
 import { urlForImage } from "./sanityImage";
 
 type PortableSpan = {
@@ -127,6 +129,9 @@ function exerciseName(title?: string): string {
 // øvelsens navn øverst, så det er tydelig hvilken øvelse filmen hører til.
 // Med to øvelser (høyre/venstre) får leseren en tydelig sidevelger — byttet
 // håndteres av et lite skript i blogg/[slug]/index.astro.
+// Settes per blocksToHtml-kall, så modellen bare tas med i første Epley-boks.
+let earModelUsed = false;
+
 function renderExerciseVideo(block: PortableBlock): string {
   const list = (block.exercises ?? []).filter((ex) => ex && ex.slug);
   if (!list.length) return "";
@@ -151,7 +156,13 @@ function renderExerciseVideo(block: PortableBlock): string {
       return `<a href="/ovelsesbibliotek/${escapeHtml(ex.groupSlug ?? "")}/${escapeHtml(ex.slug ?? "")}/" class="exv-link" data-side="${escapeHtml(ex.side ?? "")}"${hidden}>${label}</a>`;
     })
     .join("");
-  return `<figure class="exercise-video" aria-label="Film: ${escapeHtml(name)}">${head}${buttons}<div class="exv-media">${media}</div><div class="exv-links">${links}</div></figure>`;
+  // Krystallmodellen ved siden av filmen (bare Epley, og bare én gang per side).
+  const withModel = !earModelUsed && list.some((ex) => hasEarModel(ex.slug));
+  if (withModel) earModelUsed = true;
+  const mediaBlock = withModel
+    ? `<div class="exv-duo"><div class="exv-media">${media}</div><div class="exv-model"><p class="exv-model-h">Inni øret akkurat nå</p>${EAR_MODEL_HTML}</div></div>`
+    : `<div class="exv-media">${media}</div>`;
+  return `<figure class="exercise-video" aria-label="Film: ${escapeHtml(name)}">${head}${buttons}${mediaBlock}<div class="exv-links">${links}</div></figure>`;
 }
 
 // Rendrer en full portable text-array til HTML, inkludert blokk-nivå
@@ -160,6 +171,7 @@ function renderExerciseVideo(block: PortableBlock): string {
 // den forutsetter at hver blokk er ett avsnitt.
 export function blocksToHtml(blocks?: PortableBlock[]): string {
   if (!blocks?.length) return "";
+  earModelUsed = false;
   let html = "";
   let i = 0;
   while (i < blocks.length) {

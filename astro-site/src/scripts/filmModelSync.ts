@@ -1,0 +1,44 @@
+// Lar krystallmodellen ved siden av Epley-filmen følge filmen.
+// Filmrammen (.vcover-wrap) har data-cues (når hvert steg starter), data-side
+// og data-model="epley" — se src/lib/videoGuides.ts. Filmsteg 1 (snu hodet)
+// er sittende; steg 2–5 tilsvarer modellens fire steg i Epleys manøver.
+import { initEarModel } from "./earModel";
+
+if (document.getElementById("em-root")) {
+  const model = initEarModel();
+  let current = -1;
+  let side = 0;
+
+  const stepAt = (cues: number[], t: number) => {
+    let n = 0;
+    cues.forEach((c, i) => { if (t >= c) n = i; });
+    return n;
+  };
+
+  const sync = (video: HTMLVideoElement) => {
+    const wrap = video.closest<HTMLElement>(".vcover-wrap[data-model='epley']");
+    if (!wrap) return;
+    const sd = Number(wrap.dataset.side) || 1;
+    if (sd !== side) { side = sd; current = -1; model.side(sd); }
+    if (!wrap.classList.contains("is-playing")) return; // forsidebildet styrer ikke modellen
+    const cues = (wrap.dataset.cues ?? "").split(",").map(Number);
+    const n = stepAt(cues, video.currentTime);
+    if (n === current) return;
+    if (n === current + 1 && n >= 1) model.go(n - 1);
+    else { model.reset(); if (n >= 1) model.go(n - 1); }
+    current = n;
+  };
+
+  ["timeupdate", "seeked", "play", "loadedmetadata"].forEach((type) => {
+    document.addEventListener(type, (event) => {
+      if (event.target instanceof HTMLVideoElement) sync(event.target);
+    }, true);
+  });
+  // Ny film (bytte høyre/venstre) skal starte modellen på nytt med riktig side.
+  const media = document.querySelectorAll(".exv-duo .exv-media, .media-duo .media-main");
+  const mo = new MutationObserver(() => {
+    const v = document.querySelector<HTMLVideoElement>(".vcover-wrap[data-model='epley'] video");
+    if (v) sync(v);
+  });
+  media.forEach((m) => mo.observe(m, { childList: true }));
+}

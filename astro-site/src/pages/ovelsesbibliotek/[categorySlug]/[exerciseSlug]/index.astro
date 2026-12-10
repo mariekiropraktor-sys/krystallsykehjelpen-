@@ -1,5 +1,8 @@
 ---
 import { videoWithCoverHtml, exerciseMeta, posterTimeFor } from "../../../../lib/videoCover";
+import { hasEarModel } from "../../../../lib/videoGuides";
+import { EAR_MODEL_HTML } from "../../../../lib/earModelMarkup";
+import "../../../../styles/earModel.css";
 import Layout from "../../../../layouts/Layout.astro";
 import MediaPlaceholder from "../../../../components/MediaPlaceholder.astro";
 import { sanityClient } from "sanity:client";
@@ -93,6 +96,10 @@ const coverHtml = mediaUrl && isVideo
       extraClass: "media-cover",
     })
   : "";
+// Epley: krystallmodellen ved siden av filmen, som følger filmens steg.
+const mediaHtml = coverHtml && hasEarModel(exerciseSlug)
+  ? `<div class="media-duo"><div class="media-main">${coverHtml}</div><div class="exv-model"><p class="exv-model-h">Inni øret akkurat nå</p>${EAR_MODEL_HTML}</div></div>`
+  : coverHtml;
 ---
 
 <Layout
@@ -145,7 +152,7 @@ const coverHtml = mediaUrl && isVideo
         {exercise.format === "steps" ? (
           mediaUrl ? (
             isVideo ? (
-              <Fragment set:html={coverHtml} />
+              <Fragment set:html={mediaHtml} />
             ) : (
               <img src={mediaUrl} alt={exercise.title} class="media-block" />
             )
@@ -155,7 +162,7 @@ const coverHtml = mediaUrl && isVideo
         ) : (
           mediaUrl && (
             isVideo ? (
-              <Fragment set:html={coverHtml} />
+              <Fragment set:html={mediaHtml} />
             ) : (
               <img src={mediaUrl} alt={exercise.title} class="media-block media-block-light" />
             )
@@ -308,6 +315,7 @@ const coverHtml = mediaUrl && isVideo
 </Layout>
 
 <script>
+  import "../../../../scripts/filmModelSync";
   // Statisk side (output: "static") — ?fra=hjemme kan ikke leses server-side,
   // så tilbake-bjelken/CTA-en til hjemme-veiledningen vises kun via klient-
   // side sjekk av window.location.search. Samme mønster som ?q= på /sok/.

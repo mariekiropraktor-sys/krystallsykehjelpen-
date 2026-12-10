@@ -177,3 +177,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   .vg-step.on .vg-draw, .vg-step.on .vg-sweep, .vg-step.on .vg-lab, .vg-step.on .vg-note, .vg-step.on .vg-ring { animation: none; stroke-dashoffset: 0; }
 }
+
+/* Film og krystallmodell side om side (Epley). Under hverandre på smale skjermer. */
+.exv-duo, .media-duo { display: grid; gap: 14px; align-items: start; }
+.media-duo { margin-bottom: 28px; }
+.media-duo .media-cover { margin-bottom: 0; }
+@media (min-width: 720px) {
+  .exv-duo, .media-duo { grid-template-columns: auto minmax(0, 1fr); }
+  .exv-duo .vcover-wrap, .media-duo .vcover-wrap { --vcover-h: min(72vh, 540px); }
+}
+.exv-model { min-width: 0; background: #fff; border-radius: var(--radius); padding: 12px 12px 4px; box-shadow: 0 8px 24px rgba(22, 56, 117, 0.07); }
+.exv-model-h { margin: 2px 4px 6px; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; color: var(--navy); }
+.exv-model .em .stage { box-shadow: none; padding: 0; }
+.exv-model .em .live { margin-top: 6px; padding: 12px 14px; }
+@media (max-width: 719px) { .exv-model .em .stage svg { max-height: 260px; } }
