@@ -12,7 +12,10 @@ if (document.getElementById("em-root")) {
   const scene = document.getElementById("em-scene");
   const degEl = document.querySelector<HTMLElement>(".em-deg");
   if (pip && scene) {
-    scene.setAttribute("viewBox", "15 15 560 430");
+    // Tettere utsnitt: buegangen og øyet side om side, uten det lille hodeikonet
+    // (hodet ser man i filmen).
+    scene.setAttribute("viewBox", "20 35 560 415");
+    document.getElementById("em-eye")?.setAttribute("transform", "translate(482 235) scale(1.35)");
     if (degEl) pip.appendChild(degEl);
     pip.appendChild(scene);
   }

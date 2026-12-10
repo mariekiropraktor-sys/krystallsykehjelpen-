@@ -219,8 +219,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .em-pip {
   position: absolute; top: 2%; left: 4%; right: 4%; height: 38%; z-index: 2; pointer-events: none;
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 8px 4px;
-  background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  border-radius: 14px; box-shadow: 0 6px 18px rgba(14, 38, 80, 0.18);
+  background: rgba(255, 255, 255, 0.58); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 16px; box-shadow: 0 6px 20px rgba(14, 38, 80, 0.14);
   opacity: 0; transform: translateY(-6px); transition: opacity 0.4s ease, transform 0.4s ease;
 }
 .em-pip.on { opacity: 1; transform: none; }
@@ -251,5 +251,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .post-body .film-stack .exv-media { display: block; width: fit-content; max-width: 100%; }
 .exv-model-intro { margin: 0 4px 10px; font-size: 0.92rem; line-height: 1.55; color: var(--ink-soft, #55616f); }
 /* Overskriften står i modellkortet inne i filmen */
-.em-pip .em-pip-h { margin: 2px 0 0; font-family: var(--font-display); font-weight: 600; font-size: 1rem; color: var(--navy); line-height: 1.2; }
+.em-pip .em-pip-h { position: absolute; top: 9px; left: 12px; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 0.82rem; color: var(--navy); line-height: 1.2; }
+.em-pip #em-head { display: none; }
 .exv-model { padding-top: 14px; }
