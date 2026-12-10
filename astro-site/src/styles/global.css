@@ -124,8 +124,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   text-align: left; color: #fff; font-family: var(--font-body); transition: opacity 0.25s ease;
 }
 .vcover-shade {
-  position: absolute; inset: auto 0 0 0; height: 48%;
-  background: linear-gradient(180deg, rgba(14, 38, 80, 0), rgba(14, 38, 80, 0.9) 62%);
+  position: absolute; inset: auto 0 0 0; height: 52%;
+  background: linear-gradient(180deg, rgba(14, 38, 80, 0), rgba(14, 38, 80, 0.82) 45%, rgba(14, 38, 80, 0.97) 72%);
 }
 .vcover-bottom {
   position: absolute; left: 16px; right: 12px; bottom: 14px;
@@ -134,7 +134,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .vcover-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .vcover-brand { font-family: var(--font-display); font-weight: 600; font-size: 0.8rem; opacity: 0.88; margin-bottom: 4px; }
 .vcover-kicker { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--turquoise); }
-.vcover-title { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.1; }
+.vcover-title { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.1; text-wrap: balance; }
 .vcover-meta { font-size: 0.8rem; font-weight: 600; opacity: 0.92; }
 .vcover-btn { position: relative; flex: none; width: 84px; height: 84px; display: grid; place-items: center; }
 .vcover-ring {

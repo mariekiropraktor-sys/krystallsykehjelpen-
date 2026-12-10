@@ -50,7 +50,9 @@ export function videoWithCoverHtml(opts: VideoCoverOptions): string {
 // «4 steg · 3 min» ut fra feltene som finnes på øvelsen.
 export function exerciseMeta(stepCount?: string | number | null, duration?: string | null): string {
   const parts: string[] = [];
-  if (stepCount) parts.push(/steg/i.test(String(stepCount)) ? String(stepCount) : `${stepCount} steg`);
-  if (duration) parts.push(String(duration));
+  // «6» → «6 steg», men «6 trinn» / «5 sett» beholdes som de er.
+  if (stepCount) parts.push(/^\d+$/.test(String(stepCount).trim()) ? `${stepCount} steg` : String(stepCount));
+  // «Ca. 6 minutter» → «ca. 6 min», så linjen holder seg kort.
+  if (duration) parts.push(String(duration).replace(/^Ca\./, "ca.").replace(/\s*minutt(er)?\b/i, " min"));
   return parts.join(" · ");
 }
