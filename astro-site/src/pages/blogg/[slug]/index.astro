@@ -32,7 +32,7 @@ const QUERY = `*[_type == "blogPost" && slug.current == $slug][0]{
         title, side, "slug": slug.current,
         "groupSlug": coalesce(category->slug.current, habitueringSeksjon),
         "video": mediaFile.asset->url,
-        stepCount, duration
+        stepCount, duration, posterTime
       }
     }
   },
@@ -294,6 +294,7 @@ const faqJsonLd = post?.faq?.length && {
                 title: btn.getAttribute("data-name") ?? "",
                 side: btn.getAttribute("data-side-label") || undefined,
                 meta: btn.getAttribute("data-meta") || undefined,
+                posterTime: Number(btn.getAttribute("data-poster")) || undefined,
               })
             : `<div class="exv-soon">Video kommer snart</div>`;
         }

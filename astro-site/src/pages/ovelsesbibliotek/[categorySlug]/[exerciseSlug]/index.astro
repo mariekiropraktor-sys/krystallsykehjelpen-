@@ -34,7 +34,7 @@ const exercise = await safeFetch(
     title, exerciseType, format, canal, side, habitueringSeksjon, duration, stepCount, mediaType,
     lead, safetyNote, steps, aftercare, content, adviceList, tip, difficultyLevel,
     "category": category->{ title, "slug": slug.current },
-    mediaFile{ asset->{ url, mimeType } },
+    mediaFile{ asset->{ url, mimeType } }, posterTime,
     "relatedExercises": relatedExercises[]->{
       title, format, "slug": slug.current,
       "groupSlug": coalesce(category->slug.current, habitueringSeksjon),
@@ -88,6 +88,7 @@ const coverHtml = mediaUrl && isVideo
       title: (exercise.title ?? "").replace(/\s*[–-]\s*(høyre|venstre)\s*$/i, "").trim() || exercise.title,
       side: exercise.side === "hoyre" ? "Høyre side" : exercise.side === "venstre" ? "Venstre side" : undefined,
       meta: exerciseMeta(exercise.stepCount, exercise.duration),
+      posterTime: exercise.posterTime ?? undefined,
       extraClass: "media-cover",
     })
   : "";

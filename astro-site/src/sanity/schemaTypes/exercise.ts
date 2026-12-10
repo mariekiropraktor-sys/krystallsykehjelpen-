@@ -175,6 +175,15 @@ export default defineType({
       group: "grunnleggende",
     }),
     defineField({
+      name: "posterTime",
+      title: "Forsidebilde fra filmen (sekund)",
+      description:
+        "Hvilket sekund i filmen som vises som forsidebilde før man trykker på avspilling. Velg et øyeblikk som viser øvelsen tydelig, f.eks. med hodet snudd riktig vei. Tomt = 8 sekunder.",
+      type: "number",
+      group: "grunnleggende",
+      validation: (Rule) => Rule.min(0),
+    }),
+    defineField({
       name: "difficultyLevel",
       title: "Vanskelighetsgrad",
       type: "string",
