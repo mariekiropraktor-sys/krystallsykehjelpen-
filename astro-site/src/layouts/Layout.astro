@@ -84,6 +84,8 @@ const ogImage = new URL(image ?? DEFAULT_OG_IMAGE, Astro.site).href;
       if (!wrap || !video) return;
       wrap.classList.add("is-playing");
       video.controls = true;
+      // Forsidebildet viser et sekund midt i filmen; avspillingen starter fra begynnelsen.
+      video.currentTime = 0;
       video.play().catch(() => {});
       video.focus();
     });
