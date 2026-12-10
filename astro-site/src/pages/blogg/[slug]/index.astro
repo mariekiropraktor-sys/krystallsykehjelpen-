@@ -31,7 +31,8 @@ const QUERY = `*[_type == "blogPost" && slug.current == $slug][0]{
       "exercises": exercises[]->{
         title, side, "slug": slug.current,
         "groupSlug": coalesce(category->slug.current, habitueringSeksjon),
-        "video": mediaFile.asset->url
+        "video": mediaFile.asset->url,
+        stepCount, duration, posterTime
       }
     }
   },
@@ -276,6 +277,7 @@ const faqJsonLd = post?.faq?.length && {
 </Layout>
 
 <script>
+  import { videoWithCoverHtml } from "../../../lib/videoCover";
   // «Øvelse med film»: bytt mellom høyre og venstre side. Oppdaterer
   // filmen, teksten «…, høyre side» i boksens tittel og steg-for-steg-lenken.
   document.querySelectorAll(".exercise-video").forEach((box) => {
@@ -287,7 +289,13 @@ const faqJsonLd = post?.faq?.length && {
         const media = box.querySelector(".exv-media");
         if (media) {
           media.innerHTML = src
-            ? `<video class="exv-video" src="${src}#t=0.1" controls playsinline preload="metadata"></video>`
+            ? videoWithCoverHtml({
+                src,
+                title: btn.getAttribute("data-name") ?? "",
+                side: btn.getAttribute("data-side-label") || undefined,
+                meta: btn.getAttribute("data-meta") || undefined,
+                posterTime: Number(btn.getAttribute("data-poster")) || undefined,
+              })
             : `<div class="exv-soon">Video kommer snart</div>`;
         }
         const current = box.querySelector(".exv-current");

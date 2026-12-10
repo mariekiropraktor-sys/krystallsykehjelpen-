@@ -1,4 +1,5 @@
 ---
+import { videoWithCoverHtml, exerciseMeta, posterTimeFor } from "../../../../lib/videoCover";
 import Layout from "../../../../layouts/Layout.astro";
 import MediaPlaceholder from "../../../../components/MediaPlaceholder.astro";
 import { sanityClient } from "sanity:client";
@@ -33,7 +34,7 @@ const exercise = await safeFetch(
     title, exerciseType, format, canal, side, habitueringSeksjon, duration, stepCount, mediaType,
     lead, safetyNote, steps, aftercare, content, adviceList, tip, difficultyLevel,
     "category": category->{ title, "slug": slug.current },
-    mediaFile{ asset->{ url, mimeType } },
+    mediaFile{ asset->{ url, mimeType } }, posterTime,
     "relatedExercises": relatedExercises[]->{
       title, format, "slug": slug.current,
       "groupSlug": coalesce(category->slug.current, habitueringSeksjon),
@@ -80,6 +81,17 @@ if (exercise) {
 
 const mediaUrl = exercise?.mediaFile?.asset?.url;
 const isVideo = exercise?.mediaFile?.asset?.mimeType?.startsWith("video/");
+// Filmen vises med et designet forsidebilde i stedet for et utvasket første bilde.
+const coverHtml = mediaUrl && isVideo
+  ? videoWithCoverHtml({
+      src: mediaUrl,
+      title: (exercise.title ?? "").replace(/\s*[–-]\s*(høyre|venstre)\s*$/i, "").trim() || exercise.title,
+      side: exercise.side === "hoyre" ? "Høyre side" : exercise.side === "venstre" ? "Venstre side" : undefined,
+      meta: exerciseMeta(exercise.stepCount, exercise.duration),
+      posterTime: posterTimeFor(exerciseSlug, exercise.posterTime),
+      extraClass: "media-cover",
+    })
+  : "";
 ---
 
 <Layout
@@ -132,7 +144,7 @@ const isVideo = exercise?.mediaFile?.asset?.mimeType?.startsWith("video/");
         {exercise.format === "steps" ? (
           mediaUrl ? (
             isVideo ? (
-              <video src={`${mediaUrl}#t=0.1`} controls playsinline preload="metadata" class="media-video" />
+              <Fragment set:html={coverHtml} />
             ) : (
               <img src={mediaUrl} alt={exercise.title} class="media-block" />
             )
@@ -142,7 +154,7 @@ const isVideo = exercise?.mediaFile?.asset?.mimeType?.startsWith("video/");
         ) : (
           mediaUrl && (
             isVideo ? (
-              <video src={`${mediaUrl}#t=0.1`} controls playsinline preload="metadata" class="media-video" />
+              <Fragment set:html={coverHtml} />
             ) : (
               <img src={mediaUrl} alt={exercise.title} class="media-block media-block-light" />
             )
@@ -332,6 +344,7 @@ const isVideo = exercise?.mediaFile?.asset?.mimeType?.startsWith("video/");
   .media-block { width: 100%; border-radius: var(--radius); object-fit: cover; aspect-ratio: 16/9; margin-bottom: 28px; }
   .media-block-light { aspect-ratio: 21/9; }
   /* Video beholder sitt eget format: liggende fyller bredden, stående (mobilfilm) begrenses i høyden og sentreres */
+  :global(.media-cover) { --vcover-h: min(80vh, 720px); margin-bottom: 28px; }
   .media-video { display: block; width: auto; max-width: 100%; height: auto; max-height: min(80vh, 720px); margin: 0 auto 28px; border-radius: var(--radius); background: #000; }
 
   .callout {
