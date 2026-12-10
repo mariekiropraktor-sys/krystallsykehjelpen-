@@ -247,7 +247,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .exv-model .em #em-liveTxt b { display: none; }
 .exv-model .em .live { margin-top: 0; }
 /* Modellkortet skal ligge innenfor filmen, ikke stikke utenfor */
-.film-stack .exv-media, .film-stack .media-main { display: block; width: fit-content; max-width: 100%; }
+.film-stack .exv-media, .film-stack .media-main,
+.post-body .film-stack .exv-media { display: block; width: fit-content; max-width: 100%; }
 .exv-model-intro { margin: 0 4px 10px; font-size: 0.92rem; line-height: 1.55; color: var(--ink-soft, #55616f); }
 /* Overskriften står i modellkortet inne i filmen */
 .em-pip .em-pip-h { margin: 2px 0 0; font-family: var(--font-display); font-weight: 600; font-size: 1rem; color: var(--navy); line-height: 1.2; }
