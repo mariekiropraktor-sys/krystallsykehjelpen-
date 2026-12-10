@@ -217,7 +217,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 /* Modellen av øret inne i filmen, i det tomme feltet over benken (Epley) */
 .film-stack { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; }
 .em-pip {
-  position: absolute; top: 2.5%; left: 13%; right: 13%; height: 34%; z-index: 2; pointer-events: none;
+  position: absolute; top: 2%; left: 4%; right: 4%; height: 38%; z-index: 2; pointer-events: none;
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 8px 4px;
   background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   border-radius: 14px; box-shadow: 0 6px 18px rgba(14, 38, 80, 0.18);

@@ -12,7 +12,7 @@ if (document.getElementById("em-root")) {
   const scene = document.getElementById("em-scene");
   const degEl = document.querySelector<HTMLElement>(".em-deg");
   if (pip && scene) {
-    scene.setAttribute("viewBox", "10 0 570 450");
+    scene.setAttribute("viewBox", "15 15 560 430");
     if (degEl) pip.appendChild(degEl);
     pip.appendChild(scene);
   }

@@ -29,12 +29,12 @@ export function initEarModel(){
   // ear: 'bppv' eller 'normal'. loose: løse krystaller finnes. home: ført tilbake til utriculus.
   var st={side:1,eyePh:0,bCup:0,ear:'bppv',theta:0,s:S0,v:0,loose:true,home:false,entering:false,bRot:0,
           tw:null,release:0,quiet:0,queue:[],mode:'dh',busy:false,started:false};
-  var G=900,F=7,LAT=350; // kortere forsinkelse enn på «Hva skjer i øret», så krystallene følger tyngdekraften mens filmen går
+  var G=450,F=7,LAT=350,EYE_LAG=700; // roligere krystaller enn på «Hva skjer i øret»; øynene reagerer litt etter at krystallene har begynt å rulle; // kortere forsinkelse enn på «Hva skjer i øret», så krystallene følger tyngdekraften mens filmen går
 
   function stepPhysics(dt){
     if(!st.loose||st.home||st.entering) return;
     if(st.s>L_ARC+4){ // inne i utriculus: krystallene synker ned mot macula
-      st.v=110; st.s+=st.v*dt;
+      st.v=55; st.s+=st.v*dt;
       if(st.s>=TOTAL){st.s=TOTAL;st.v=0;st.home=true}
       return;
     }
@@ -112,7 +112,7 @@ export function initEarModel(){
     cil.forEach(function(c,i){var x0=110+i*8;c.setAttribute('x1',x0);c.setAttribute('y1',104);c.setAttribute('x2',(x0+z*0.45).toFixed(1));c.setAttribute('y2',80)});
   }
   function earMode(){return st.ear==='normal'?'n':st.ear==='cupu'?'c':'dh'}
-  function rolling(){return st.loose&&!st.home&&!st.entering&&Math.abs(st.v)>10}
+  function rolling(){return st.loose&&!st.home&&!st.entering&&Math.abs(st.v)>5}
   function draw(){
     canal.setAttribute('transform','translate('+CX+' '+CY+') scale('+st.side+' 1) rotate('+st.theta.toFixed(2)+')');
     head.setAttribute('transform','translate(500 56) scale('+st.side+' 1) rotate('+st.theta.toFixed(2)+')');
@@ -123,15 +123,18 @@ export function initEarModel(){
       l.el.setAttribute('x',(CX+x+x/m*l.o).toFixed(1));l.el.setAttribute('y',(CY+y+y/m*l.o+4).toFixed(1));
       l.el.setAttribute('text-anchor',x<-20?'end':x>20?'start':'middle')});
     var roll=rolling(),head_moving=Math.abs(st.bRot)>.08,cupN=st.bCup>.15;
-    drawEye(roll?Math.min(1,Math.abs(st.v)/110)*(st.v<0?-.6:1):cupN?st.bCup:0);
-    var b=roll?Math.max(-1,Math.min(1,st.v/90)):st.ear==='cupu'?Math.min(1,st.bCup+st.bRot*.3):st.bRot;
+    // Øynene: nystagmus starter litt etter at krystallene har begynt å rulle.
+    var tnow=performance.now();if(roll){if(!st.eyeT0)st.eyeT0=tnow}else st.eyeT0=0;
+    var eyeRoll=roll&&tnow-st.eyeT0>EYE_LAG;
+    drawEye(eyeRoll?Math.min(1,Math.abs(st.v)/55)*(st.v<0?-.6:1):cupN?st.bCup:0);
+    var b=roll?Math.max(-1,Math.min(1,st.v/45)):st.ear==='cupu'?Math.min(1,st.bCup+st.bRot*.3):st.bRot;
     drawCupDots(b);
     cupulaPath(b);
-    eye.classList.toggle('nyst',roll||cupN);eye.classList.toggle('rev',roll&&st.v<0);eye.classList.toggle('weak',roll&&st.v<0);
+    eye.classList.toggle('nyst',eyeRoll||cupN);eye.classList.toggle('rev',eyeRoll&&st.v<0);eye.classList.toggle('weak',eyeRoll&&st.v<0);
     scene.classList.toggle('flowing',roll);scene.classList.toggle('rev',st.v<0);
     var za=$('zarrow');za.parentNode.classList.toggle('on',roll||head_moving);
     za.setAttribute('d',b>=0?'M196 75 h44 m-8 -6 l8 6 l-8 6':'M64 75 h-44 m8 -6 l-8 6 l8 6');
-    $('eyeTxt').textContent=cupN?'Nystagmus med en gang. Den varer så lenge du ligger i samme stilling.':roll?(st.v>0?'Nystagmus: rykk oppover og vridd mot det nederste øret.':'Svakere nystagmus, motsatt vei.')
+    $('eyeTxt').textContent=cupN?'Nystagmus med en gang. Den varer så lenge du ligger i samme stilling.':eyeRoll?(st.v>0?'Nystagmus: rykk oppover og vridd mot det nederste øret.':'Svakere nystagmus, motsatt vei.')
       :head_moving?'Øynene beveger seg motsatt av hodet og holder blikket stødig. Normal refleks.'
       :st.home?'Rolige. Krystallene er i utriculus.':'Rolige. Ingen nystagmus.';
     $('zTxt').textContent=cupN?'Krystallene gjør cupula tung. Tyngdekraften holder den bøyd så lenge du ligger, og hjernen får et vedvarende signal.':st.ear==='cupu'?'Krystallene sitter fast på cupula. Så lenge du sitter, står den nesten rett.':roll?(st.v>0?'Krystallene drar væsken bort fra utriculus og bøyer cupula. Sansecellene sender mer signal: hjernen tror hodet snurrer.':'Væsken strømmer mot utriculus. Cupula bøyes motsatt vei, og signalet blir svakere enn normalt.')
