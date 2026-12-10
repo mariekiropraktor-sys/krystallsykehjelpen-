@@ -15,7 +15,7 @@ type Overlay =
   | { kind: "ring"; cx: number; cy: number; rx: number; ry: number; turn: number; label: string; note?: string }
   // Liggende: stiplet referanselinje (ref) og hel linje (ang), bue og vinkeltall.
   // from: hvis satt, sveiper linjen fra denne vinkelen (viser en dreining).
-  | { kind: "angle"; cx: number; cy: number; ref: number; ang: number; from?: number; arcFrom?: number; label: string; note?: string }
+  | { kind: "angle"; cx: number; cy: number; ref: number; ang: number; from?: number; arcFrom?: number; label: string; prevLabel?: string; note?: string }
   // Skive som bygger videre på en tidligere dreining: svak bue for det som
   // allerede er gjort (from → mid) og tydelig bue for det nye (mid → to).
   | { kind: "dial"; cx: number; cy: number; r: number; from: number; mid: number; to: number; prevLabel: string; label: string; note?: string };
@@ -43,7 +43,7 @@ const GUIDES: Record<string, VideoGuide> = {
       { t: 2.9, deg: "45° mot høyre, 30° bakover", overlay: { kind: "angle", cx: 420, cy: 985, ref: -8, ang: 37, label: "45°", note: "Hodet 30° bakover" } },
       { t: 11.9, deg: "90° mot venstre", overlay: { kind: "angle", cx: 384, cy: 970, ref: -4, ang: -49, from: 41, label: "90°" } },
       // Bygger videre på steg 3: pilen flyttes 45° til, totalt 135° fra startstillingen.
-      { t: 20.7, deg: "135° mot venstre", overlay: { kind: "angle", cx: 384, cy: 970, ref: -4, ang: -94, from: -49, arcFrom: 41, label: "135°", note: "Nesa skrått ned mot gulvet" } },
+      { t: 20.7, deg: "135° mot venstre", overlay: { kind: "angle", cx: 384, cy: 970, ref: -4, ang: -94, from: -49, arcFrom: 41, label: "135°", prevLabel: "90°", note: "Nesa skrått ned mot gulvet" } },
       { t: 34.9, deg: "Sitt rolig" },
     ],
   },
@@ -55,7 +55,7 @@ const GUIDES: Record<string, VideoGuide> = {
       { t: 0, deg: "Hodet 45° mot venstre", overlay: { kind: "ring", cx: 296, cy: 250, rx: 115, ry: 32, turn: -45, label: "45°" } },
       { t: 3.1, deg: "45° mot venstre, 30° bakover", overlay: { kind: "angle", cx: 224, cy: 985, ref: 19, ang: -26, label: "45°", note: "Hodet 30° bakover" } },
       { t: 10.3, deg: "90° mot høyre", overlay: { kind: "angle", cx: 272, cy: 976, ref: 7, ang: 52, from: -38, label: "90°" } },
-      { t: 16.5, deg: "135° mot høyre", overlay: { kind: "angle", cx: 272, cy: 976, ref: 7, ang: 97, from: 52, arcFrom: -38, label: "135°", note: "Nesa skrått ned mot gulvet" } },
+      { t: 16.5, deg: "135° mot høyre", overlay: { kind: "angle", cx: 272, cy: 976, ref: 7, ang: 97, from: 52, arcFrom: -38, label: "135°", prevLabel: "90°", note: "Nesa skrått ned mot gulvet" } },
       { t: 30.5, deg: "Sitt rolig" },
     ],
   },
@@ -131,11 +131,24 @@ function overlaySvg(o: Overlay): string {
   } else {
     s += `<path class="vg-ln vg-draw" d="M${o.cx} ${o.cy} L${f(ax)} ${f(ay)}"/>`;
   }
-  s += `<path class="vg-arc vg-draw" d="${arc(o.cx, o.cy, 150, start, o.ang)}"/>`
-    + `<circle class="vg-dot" cx="${o.cx}" cy="${o.cy}" r="7"/>`
+  const AR = 150;
+  if (o.from !== undefined) {
+    // Buen vokser i takt med pilen: fra det som allerede er gjort (start → from) til ny vinkel.
+    const total = (Math.abs(o.ang - start) * Math.PI * AR) / 180;
+    const pre = (Math.abs(o.from - start) * Math.PI * AR) / 180;
+    s += `<path class="vg-arc vg-grow" style="--vg-len:${f(total)};--vg-pre:${f(pre)}" d="${arc(o.cx, o.cy, AR, start, o.ang)}"/>`;
+  } else {
+    s += `<path class="vg-arc vg-draw" d="${arc(o.cx, o.cy, AR, start, o.ang)}"/>`;
+  }
+  if (o.prevLabel && o.from !== undefined) {
+    const [qx, qy] = pt(o.cx, o.cy, 215, (start + o.from) / 2);
+    s += `<g class="vg-prevlab">${label(qx, qy, o.prevLabel)}</g>`;
+    s = `<g class="vg-slow">${s}`; // lukkes under: rolig, gradvis bevegelse mens man ruller over
+  }
+  s += `<circle class="vg-dot" cx="${o.cx}" cy="${o.cy}" r="7"/>`
     + label(lx, ly, o.label)
     + (o.note ? note(o.note) : "");
-  return s;
+  return o.prevLabel && o.from !== undefined ? `${s}</g>` : s;
 }
 
 // SVG-laget som legges oppå filmen, eller tom streng hvis øvelsen ikke har linjer.

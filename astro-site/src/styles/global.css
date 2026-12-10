@@ -169,13 +169,25 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .vg-step.on .vg-draw { stroke-dasharray: 900; stroke-dashoffset: 900; animation: vg-draw 0.9s 0.15s ease forwards; }
 .vg-step.on .vg-sweep { transform-box: view-box; animation: vg-sweep 1.3s 0.1s ease-in-out both; }
 .vg-step.on .vg-lab, .vg-step.on .vg-note { animation: vg-fade 0.4s 0.8s both; }
+/* Buen vokser i takt med pilen (samme tid som vg-sweep) */
+.vg-step.on .vg-grow { stroke-dasharray: var(--vg-len) 9999; animation: vg-grow 1.3s 0.1s ease-in-out both; }
+@keyframes vg-grow { from { stroke-dasharray: var(--vg-pre) 9999; } to { stroke-dasharray: var(--vg-len) 9999; } }
+/* Forrige vinkeltall (f.eks. 90°) står til pilen er ferdig, så tar det nye over */
+.vg-step.on .vg-prevlab .vg-lab { animation: vg-out 1.4s both; }
+@keyframes vg-out { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.vg-step.on .vg-prevlab ~ .vg-lab { animation: vg-fade 0.4s 1.3s both; }
+/* Steg 4: pilen og buen arbeider seg rolig fra 90° til 135° mens man ruller over */
+.vg-step.on .vg-slow .vg-sweep, .vg-step.on .vg-slow .vg-grow { animation-duration: 3s; }
+.vg-step.on .vg-slow .vg-prevlab .vg-lab { animation-duration: 3.2s; }
+.vg-step.on .vg-slow .vg-prevlab ~ .vg-lab { animation-delay: 3s; }
 @keyframes vg-draw { to { stroke-dashoffset: 0; } }
 @keyframes vg-sweep { from { transform: rotate(var(--vg-from)); } to { transform: rotate(0deg); } }
 @keyframes vg-fade { from { opacity: 0; } }
 /* Ringen er stiplet, så den tegnes ikke opp */
 .vg-step.on .vg-ring { animation: vg-fade 0.4s both; }
 @media (prefers-reduced-motion: reduce) {
-  .vg-step.on .vg-draw, .vg-step.on .vg-sweep, .vg-step.on .vg-lab, .vg-step.on .vg-note, .vg-step.on .vg-ring { animation: none; stroke-dashoffset: 0; }
+  .vg-step.on .vg-draw, .vg-step.on .vg-sweep, .vg-step.on .vg-lab, .vg-step.on .vg-note, .vg-step.on .vg-ring, .vg-step.on .vg-grow { animation: none; stroke-dashoffset: 0; }
+  .vg-step.on .vg-prevlab { display: none; }
 }
 
 /* Film og krystallmodell side om side (Epley). Under hverandre på smale skjermer. */
