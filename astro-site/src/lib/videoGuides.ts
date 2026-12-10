@@ -57,10 +57,11 @@ const GUIDES: Record<string, VideoGuide> = {
       { t: 22.7, deg: "135° mot venstre" },
       { t: 34.9, deg: "Sitt rolig" },
     ],
-    // Marie sin skisse: én fast hvit strek langs kroppen og én pil som går
-    // sammenhengende 45° → 90° → 135°, med buen mellom dem.
+    // Én fast hvit strek = hodet rett frem (nesa mot taket). Pilen peker alltid dit
+    // hodet er snudd: 45° mot høyre → 45° mot venstre (90° vridning) → 135° mot
+    // venstre når hun ruller over (nesa skrått ned). Buen ligger mellom strekene.
     track: { cx: 400, cy: 975, ref: -6, start: -6, from: 4.3, to: 34.9,
-      keys: [[4.3, -51], [11.9, -51], [14.4, -96], [22.7, -96], [26.2, -141]] },
+      keys: [[4.3, 39], [11.9, 39], [14.4, -51], [22.7, -51], [26.2, -141]] },
   },
   "epley-venstre": {
     duration: 34.5,
@@ -74,7 +75,7 @@ const GUIDES: Record<string, VideoGuide> = {
       { t: 30.5, deg: "Sitt rolig" },
     ],
     track: { cx: 248, cy: 980, ref: 13, start: 13, from: 4.5, to: 30.5,
-      keys: [[4.5, 58], [10.3, 58], [12.8, 103], [18.5, 103], [22, 148]] },
+      keys: [[4.5, -32], [10.3, -32], [12.8, 58], [18.5, 58], [22, 148]] },
   },
 };
 
