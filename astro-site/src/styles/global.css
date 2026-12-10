@@ -150,3 +150,30 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .vcover-wrap.is-playing .vcover { opacity: 0; pointer-events: none; }
 @keyframes vcover-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .vcover-ring { animation: none; } .vcover, .vcover-play { transition: none; } }
+
+
+/* Vinkellinjer oppå øvelsesfilmen (src/lib/videoGuides.ts) */
+.vg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.vg-step { opacity: 0; transition: opacity 0.35s ease; }
+.vg-step.on { opacity: 1; }
+.vg-ln { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(14, 38, 80, 0.9)); }
+.vg-ref { stroke-width: 4; stroke-dasharray: 12 13; opacity: 0.85; }
+.vg-ghost { stroke-width: 4; stroke-dasharray: 3 11; opacity: 0.5; }
+.vg-ring { fill: none; stroke: #fff; stroke-width: 3.5; stroke-dasharray: 9 10; opacity: 0.8; filter: drop-shadow(0 0 3px rgba(14, 38, 80, 0.9)); }
+.vg-arc { fill: none; stroke: var(--turquoise); stroke-width: 10; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(14, 38, 80, 0.7)); }
+.vg-dot { fill: var(--turquoise); stroke: #fff; stroke-width: 3.5; }
+.vg-lab rect { fill: rgba(14, 38, 80, 0.88); }
+.vg-lab text { fill: #fff; font: 600 38px var(--font-display); }
+.vg-note rect { fill: rgba(255, 255, 255, 0.94); }
+.vg-note text { fill: var(--navy); font: 700 25px var(--font-body); }
+.vg-step.on .vg-draw { stroke-dasharray: 900; stroke-dashoffset: 900; animation: vg-draw 0.9s 0.15s ease forwards; }
+.vg-step.on .vg-sweep { transform-box: view-box; animation: vg-sweep 1.3s 0.1s ease-in-out both; }
+.vg-step.on .vg-lab, .vg-step.on .vg-note { animation: vg-fade 0.4s 0.8s both; }
+@keyframes vg-draw { to { stroke-dashoffset: 0; } }
+@keyframes vg-sweep { from { transform: rotate(var(--vg-from)); } to { transform: rotate(0deg); } }
+@keyframes vg-fade { from { opacity: 0; } }
+/* Ringen er stiplet, så den tegnes ikke opp */
+.vg-step.on .vg-ring { animation: vg-fade 0.4s both; }
+@media (prefers-reduced-motion: reduce) {
+  .vg-step.on .vg-draw, .vg-step.on .vg-sweep, .vg-step.on .vg-lab, .vg-step.on .vg-note, .vg-step.on .vg-ring { animation: none; stroke-dashoffset: 0; }
+}

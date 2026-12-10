@@ -89,6 +89,22 @@ const ogImage = new URL(image ?? DEFAULT_OG_IMAGE, Astro.site).href;
       video.play().catch(() => {});
       video.focus();
     });
+    // Vinkellinjer (src/lib/videoGuides.ts): vis steget som hører til filmens tid.
+    function syncGuide(video: HTMLVideoElement) {
+      const svg = video.parentElement?.querySelector(".vg");
+      if (!svg) return;
+      const t = video.currentTime;
+      svg.querySelectorAll<SVGGElement>(".vg-step").forEach((g) => {
+        const on = t >= Number(g.dataset.from) && t < Number(g.dataset.to);
+        if (on !== g.classList.contains("on")) g.classList.toggle("on", on);
+      });
+    }
+    ["timeupdate", "seeked", "loadedmetadata", "loadeddata"].forEach((type) => {
+      document.addEventListener(type, (event) => {
+        const video = event.target;
+        if (video instanceof HTMLVideoElement && video.classList.contains("vcover-video")) syncGuide(video);
+      }, true);
+    });
     // Tilpass rammen til filmens faktiske format (stående eller liggende).
     const fitCover = (video: HTMLVideoElement) => {
       const wrap = video.closest(".vcover-wrap") as HTMLElement | null;
@@ -102,6 +118,7 @@ const ogImage = new URL(image ?? DEFAULT_OG_IMAGE, Astro.site).href;
     }, true);
     document.querySelectorAll<HTMLVideoElement>(".vcover-video").forEach((video) => {
       if (video.readyState >= 1) fitCover(video);
+      syncGuide(video);
     });
   </script>
 </body>

@@ -85,6 +85,7 @@ const isVideo = exercise?.mediaFile?.asset?.mimeType?.startsWith("video/");
 const coverHtml = mediaUrl && isVideo
   ? videoWithCoverHtml({
       src: mediaUrl,
+      slug: exerciseSlug,
       title: (exercise.title ?? "").replace(/\s*[–-]\s*(høyre|venstre)\s*$/i, "").trim() || exercise.title,
       side: exercise.side === "hoyre" ? "Høyre side" : exercise.side === "venstre" ? "Venstre side" : undefined,
       meta: exerciseMeta(exercise.stepCount, exercise.duration),

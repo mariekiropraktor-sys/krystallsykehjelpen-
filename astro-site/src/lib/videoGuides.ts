@@ -1,0 +1,127 @@
+// Vinkellinjer som tegnes rett på personen i øvelsesfilmene.
+//
+// Data per øvelse (slug): når hvert steg starter i filmen (sekunder) og hvor
+// hodet er i bildet mens steget holdes, i filmens egne piksler (720 × 1280).
+// Linjene legges som en SVG oppå filmen (ikke brent inn), og et lite felles
+// skript i Layout.astro slår på riktig steg ut fra filmens tid.
+//
+// Vinkler er i grader i bildeplanet: 0 = rett opp i bildet, positiv = med
+// klokka (mot høyre i bildet). Pasientens høyre er til høyre i bildet både
+// når hun sitter (filmet bakfra) og når hun ligger (filmet fra hodeenden).
+// Tidspunktene og posisjonene er målt fra filmene 2026-12-10.
+
+type Overlay =
+  // Sittende, sett bakfra: ring over hodet med vridning til siden.
+  | { kind: "ring"; cx: number; cy: number; rx: number; ry: number; turn: number; label: string; note?: string }
+  // Liggende: stiplet referanselinje (ref) og hel linje (ang), bue og vinkeltall.
+  // from: hvis satt, sveiper linjen fra denne vinkelen (viser en dreining).
+  | { kind: "angle"; cx: number; cy: number; ref: number; ang: number; from?: number; label: string; note?: string };
+
+interface GuideStep {
+  t: number; // når steget starter (sekunder)
+  overlay?: Overlay;
+}
+
+interface VideoGuide {
+  steps: GuideStep[];
+  duration: number;
+}
+
+const GUIDES: Record<string, VideoGuide> = {
+  "epley-hoyre": {
+    duration: 39.1,
+    steps: [
+      { t: 0, overlay: { kind: "ring", cx: 368, cy: 175, rx: 115, ry: 32, turn: 45, label: "45°" } },
+      { t: 2.9, overlay: { kind: "angle", cx: 420, cy: 985, ref: -8, ang: 37, label: "45°", note: "Hodet 30° bakover" } },
+      { t: 11.9, overlay: { kind: "angle", cx: 384, cy: 970, ref: -4, ang: -49, from: 41, label: "90°" } },
+      { t: 20.7, overlay: { kind: "angle", cx: 115, cy: 880, ref: 90, ang: 135, label: "45°", note: "Nesa skrått ned mot gulvet" } },
+      { t: 34.9 },
+    ],
+  },
+  "epley-venstre": {
+    duration: 34.5,
+    steps: [
+      { t: 0, overlay: { kind: "ring", cx: 296, cy: 250, rx: 115, ry: 32, turn: -45, label: "45°" } },
+      { t: 3.1, overlay: { kind: "angle", cx: 224, cy: 985, ref: 19, ang: -26, label: "45°", note: "Hodet 30° bakover" } },
+      { t: 10.3, overlay: { kind: "angle", cx: 272, cy: 976, ref: 7, ang: 52, from: -38, label: "90°" } },
+      { t: 16.5, overlay: { kind: "angle", cx: 595, cy: 870, ref: -90, ang: -135, label: "45°", note: "Nesa skrått ned mot gulvet" } },
+      { t: 30.5 },
+    ],
+  },
+};
+
+// Hvor lenge etter at steget starter linjene kommer (selve bevegelsen skjer først).
+const SETTLE = 1.4;
+const W = 720;
+const H = 1280;
+
+const rad = (a: number) => (a * Math.PI) / 180;
+const pt = (cx: number, cy: number, r: number, a: number): [number, number] => [cx + r * Math.sin(rad(a)), cy - r * Math.cos(rad(a))];
+const f = (n: number) => n.toFixed(0);
+
+function arc(cx: number, cy: number, r: number, a0: number, a1: number): string {
+  const [x0, y0] = pt(cx, cy, r, a0);
+  const [x1, y1] = pt(cx, cy, r, a1);
+  const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+  return `M${f(x0)} ${f(y0)} A${r} ${r} 0 ${large} ${a1 > a0 ? 1 : 0} ${f(x1)} ${f(y1)}`;
+}
+
+function label(x: number, y: number, text: string): string {
+  const w = 30 * text.length + 26;
+  return `<g class="vg-lab" transform="translate(${f(x)} ${f(y)})"><rect x="${f(-w / 2)}" y="-29" width="${f(w)}" height="58" rx="29"/><text text-anchor="middle" y="12">${text}</text></g>`;
+}
+
+function note(text: string): string {
+  const w = Math.round(15.5 * text.length) + 36;
+  return `<g class="vg-note" transform="translate(${W / 2} 92)"><rect x="${f(-w / 2)}" y="-23" width="${w}" height="46" rx="23"/><text text-anchor="middle" y="8">${text}</text></g>`;
+}
+
+function overlaySvg(o: Overlay): string {
+  if (o.kind === "ring") {
+    const a = rad(o.turn);
+    const ex = o.cx + o.rx * Math.sin(a);
+    const ey = o.cy - o.ry * Math.cos(a);
+    const sweep = o.turn > 0 ? 1 : 0;
+    return `<ellipse class="vg-ring" cx="${o.cx}" cy="${o.cy}" rx="${o.rx}" ry="${o.ry}"/>`
+      + `<path class="vg-ln vg-ref" d="M${o.cx} ${o.cy} L${o.cx} ${o.cy - o.ry}"/>`
+      + `<path class="vg-arc vg-draw" d="M${o.cx} ${o.cy - o.ry} A${o.rx} ${o.ry} 0 0 ${sweep} ${f(ex)} ${f(ey)}"/>`
+      + `<path class="vg-ln vg-draw" d="M${o.cx} ${o.cy} L${f(ex)} ${f(ey)}"/>`
+      + `<circle class="vg-dot" cx="${o.cx}" cy="${o.cy}" r="7"/>`
+      + label(o.cx + (o.turn > 0 ? 1 : -1) * (o.rx + 50), o.cy - o.ry - 10, o.label)
+      + (o.note ? note(o.note) : "");
+  }
+  const L = 270;
+  const [rx, ry] = pt(o.cx, o.cy, L, o.ref);
+  const [ax, ay] = pt(o.cx, o.cy, L, o.ang);
+  const start = o.from ?? o.ref;
+  const mid = (start + o.ang) / 2;
+  const [lx, ly] = pt(o.cx, o.cy, 215, mid);
+  let s = `<path class="vg-ln vg-ref" d="M${o.cx} ${o.cy} L${f(rx)} ${f(ry)}"/>`;
+  if (o.from !== undefined) {
+    const [gx, gy] = pt(o.cx, o.cy, L, o.from);
+    s += `<path class="vg-ln vg-ghost" d="M${o.cx} ${o.cy} L${f(gx)} ${f(gy)}"/>`
+      + `<g class="vg-sweep" style="transform-origin:${o.cx}px ${o.cy}px;--vg-from:${o.from - o.ang}deg"><path class="vg-ln" d="M${o.cx} ${o.cy} L${f(ax)} ${f(ay)}"/></g>`;
+  } else {
+    s += `<path class="vg-ln vg-draw" d="M${o.cx} ${o.cy} L${f(ax)} ${f(ay)}"/>`;
+  }
+  s += `<path class="vg-arc vg-draw" d="${arc(o.cx, o.cy, 150, start, o.ang)}"/>`
+    + `<circle class="vg-dot" cx="${o.cx}" cy="${o.cy}" r="7"/>`
+    + label(lx, ly, o.label)
+    + (o.note ? note(o.note) : "");
+  return s;
+}
+
+// SVG-laget som legges oppå filmen, eller tom streng hvis øvelsen ikke har linjer.
+export function videoGuideSvg(slug?: string | null): string {
+  const g = slug ? GUIDES[slug] : undefined;
+  if (!g) return "";
+  const groups = g.steps
+    .map((st, i) => {
+      if (!st.overlay) return "";
+      const from = st.t + (i === 0 ? 0.8 : SETTLE);
+      const to = g.steps[i + 1]?.t ?? g.duration;
+      return `<g class="vg-step" data-from="${from}" data-to="${to}">${overlaySvg(st.overlay)}</g>`;
+    })
+    .join("");
+  return `<svg class="vg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${groups}</svg>`;
+}
