@@ -240,3 +240,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .vg-track .vg-ref, .vg-track .vg-first { opacity: 0; transition: opacity 0.4s ease; }
 .vg-track.first .vg-ref, .vg-track.first .vg-first { opacity: 1; }
 .vg-track .vg-tlab { transition: opacity 0.25s ease; }
+
+/* Opprydding: teksten under filmen forklarer bare hva som skjer i øret.
+   Stegnavnet står allerede i filmen, og tittelen står over filmen. */
+.exv-model .em .livelab { display: none; }
+.exv-model .em #em-liveTxt b { display: none; }
+.exv-model .em .live { margin-top: 0; }
+/* Modellkortet skal ligge innenfor filmen, ikke stikke utenfor */
+.film-stack .exv-media, .film-stack .media-main { display: block; width: fit-content; max-width: 100%; }
