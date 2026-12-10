@@ -29,7 +29,7 @@ export function initEarModel(){
   // ear: 'bppv' eller 'normal'. loose: løse krystaller finnes. home: ført tilbake til utriculus.
   var st={side:1,eyePh:0,bCup:0,ear:'bppv',theta:0,s:S0,v:0,loose:true,home:false,entering:false,bRot:0,
           tw:null,release:0,quiet:0,queue:[],mode:'dh',busy:false,started:false};
-  var G=900,F=7,LAT=1300;
+  var G=900,F=7,LAT=350; // kortere forsinkelse enn på «Hva skjer i øret», så krystallene følger tyngdekraften mens filmen går
 
   function stepPhysics(dt){
     if(!st.loose||st.home||st.entering) return;
@@ -177,7 +177,7 @@ export function initEarModel(){
     if(st.mode==='c'){if(st.tw)upTo(1);if(st.tw&&st.bCup>.05)upTo(2);if(st.bCup>.15)upTo(3)}
     if(st.entering){ // krystallene løsner og flyter mot felles skank
       if(now>=st.release){upTo(2);st.s-=(reduce?999:70)*dt;if(st.s<=L_ARC-6){st.s=L_ARC-6;st.entering=false;st.v=0;upTo(3)}}
-    }else if(!st.tw&&now>=st.release){
+    }else if(st.tw||now>=st.release){ // krystallene ruller også mens hodet snus, i stedet for å bli dratt med opp
       if(reduce&&st.loose&&!st.home){for(var n=0;n<2000;n++)stepPhysics(.01);st.v=0}else stepPhysics(dt);
       if((st.mode==='dh'||st.mode==='up')&&rolling()){if(!st.rollT)st.rollT=now;upTo(now-st.rollT<1100?2:3)}else if(!rolling())st.rollT=0;
     }

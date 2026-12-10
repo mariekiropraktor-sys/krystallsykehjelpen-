@@ -214,6 +214,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .em-pip.on { opacity: 1; transform: none; }
 .em-pip svg { flex: 1; min-height: 0; width: 100%; }
 .em-pip text { display: none; } /* etikettene blir for små her; de står på «Hva skjer i øret» */
+.em-pip .svgm text { display: inline; font-size: 22px; font-weight: 700; fill: var(--navy); }
+.em-pip .svgm path { stroke: var(--navy); stroke-width: 3.5; }
 .em-pip .em-deg { margin: 0; font-size: 0.72rem; padding: 3px 10px; }
 /* Teksten øverst i filmen ville havnet bak modellen; samme info står i merkelappen. */
 .film-stack .vg-note { display: none; }
