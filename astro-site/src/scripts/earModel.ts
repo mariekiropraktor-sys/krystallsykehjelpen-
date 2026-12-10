@@ -96,11 +96,12 @@ export function initEarModel(){
       eyeLab2.textContent='';eyeLab.textContent=Math.abs(st.bRot)>.08?'Holder blikket stødig':reduce&&mag>=.08?'Nystagmus':'Rolig';st.eyePh=0;return}
     st.eyePh+=(1+1.8*mag)*(st.eyeDt||.016);var u=st.eyePh%1,sgn=I>0?1:-1;
     var w=u<.8?u/.8:1-(u-.8)/.2;                 // 0→1 langsomt, 1→0 raskt
-    var A=6*mag,T=30*mag,y=sgn*(-A+2*A*w),rot=st.side*sgn*(-T+2*T*w);
+    var dirS=st.eyeDir?-st.eyeDir:st.side*sgn; // eyeDir (fra filmen): pila peker samme vei som hodet snus, 1 = mot høyre i bildet
+    var A=6*mag,T=30*mag,y=sgn*(-A+2*A*w),rot=dirS*(-T+2*T*w);
     iris2.setAttribute('transform','translate(0 '+y.toFixed(1)+') rotate('+rot.toFixed(1)+')');
     fastArrow.setAttribute('opacity',(u>=.8?1:.35)*Math.min(1,mag*1.6));
     fastArrow.setAttribute('transform',sgn>0?'':'rotate(180)');
-    rotArrow.setAttribute('opacity',(u>=.8?1:.4)*Math.min(1,mag*1.6));rotArrow.setAttribute('transform',st.side*sgn>0?'':'scale(-1 1)');
+    rotArrow.setAttribute('opacity',(u>=.8?1:.4)*Math.min(1,mag*1.6));rotArrow.setAttribute('transform',dirS>0?'':'scale(-1 1)');
     eyeLab.textContent=sgn>0?'Rykk oppover,':'Rykk nedover,';
     var hit=(sgn>0)===(st.side>0)?'høyre':'venstre';eyeLab2.textContent=st.ear==='cupu'&&sgn>0?'vridd mot '+hit+' øre':'vridd mot '+hit+' øre';
   }
@@ -236,5 +237,5 @@ export function initEarModel(){
     $('liveTxt').textContent='Start filmen, så viser modellen hva som skjer med krystallene i hvert steg.'}
   setEar('bppv');
   epReset();
-  return {go:epGo,reset:epReset,side:function(sd){if(sd!==st.side)setSide(sd);epReset()}};
+  return {go:epGo,reset:epReset,side:function(sd){if(sd!==st.side)setSide(sd);epReset()},eyeDir:function(d){st.eyeDir=d||0}};
 }

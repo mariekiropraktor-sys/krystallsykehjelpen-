@@ -15,10 +15,7 @@ if (document.getElementById("em-root")) {
     // Tettere utsnitt: buegangen og øyet side om side, uten det lille hodeikonet
     // (hodet ser man i filmen).
     scene.setAttribute("viewBox", "20 35 560 415");
-    // Øyet vises slik det ser ut i filmen (sett fra hodeenden, ansiktet opp-ned),
-    // så pilene peker mot samme side som i filmen. Dreining 180° endrer ikke
-    // retningen på vridningen, bare hvor den vises.
-    document.getElementById("em-eye")?.setAttribute("transform", "translate(482 235) rotate(180) scale(1.35)");
+    document.getElementById("em-eye")?.setAttribute("transform", "translate(482 235) scale(1.35)");
     if (degEl) pip.appendChild(degEl);
     pip.appendChild(scene);
   }
@@ -59,6 +56,9 @@ if (document.getElementById("em-root")) {
     const deg = document.querySelector<HTMLElement>(".em-deg");
     const text = (wrap.dataset.degs ?? "").split("|")[n] ?? "";
     if (deg) { deg.textContent = text; deg.hidden = !text; }
+    // Pila over øyet peker samme vei som hodet snus i filmen (Maries ønske):
+    // steg 2 mot behandlet side, steg 3–4 mot motsatt side.
+    model.eyeDir(n === 1 ? sd : n === 2 || n === 3 ? -sd : 0);
     if (n === current + 1 && n >= 1) model.go(n - 1);
     else { model.reset(); if (n >= 1) model.go(n - 1); }
     current = n;
