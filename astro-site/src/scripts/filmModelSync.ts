@@ -14,8 +14,26 @@ if (document.getElementById("em-root")) {
   if (pip && scene) {
     // Tettere utsnitt: buegangen og øyet side om side, uten det lille hodeikonet
     // (hodet ser man i filmen).
-    scene.setAttribute("viewBox", "20 35 560 415");
-    document.getElementById("em-eye")?.setAttribute("transform", "translate(482 235) scale(1.35)");
+    // Oppsett etter Maries skisse: buegangen til venstre og øyet til høyre på
+    // samme linje, med «Dette skjer i øret» og «Dette skjer i øyet» på én rad over.
+    // Merkelappene tegnes i samme SVG, så de alltid står riktig i forhold til tegningen.
+    scene.setAttribute("viewBox", "-5 -50 730 495");
+    document.getElementById("em-eye")?.setAttribute("transform", "translate(595 240) scale(1.4)");
+    const NS = "http://www.w3.org/2000/svg";
+    const pill = (x: number, y: number, text: string) => {
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("class", "em-pill");
+      const w = text.length * 13 + 36;
+      const r = document.createElementNS(NS, "rect");
+      Object.entries({ x: x - w / 2, y: y - 22, width: w, height: 44, rx: 22 }).forEach(([k, v]) => r.setAttribute(k, String(v)));
+      const t = document.createElementNS(NS, "text");
+      Object.entries({ x, y: y + 8, "text-anchor": "middle" }).forEach(([k, v]) => t.setAttribute(k, String(v)));
+      t.textContent = text;
+      g.append(r, t);
+      scene.appendChild(g);
+    };
+    pill(240, -18, "Dette skjer i øret");
+    pill(595, -18, "Dette skjer i øyet");
     if (degEl) pip.appendChild(degEl);
     pip.appendChild(scene);
   }

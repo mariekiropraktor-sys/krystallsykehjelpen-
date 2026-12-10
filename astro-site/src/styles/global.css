@@ -269,3 +269,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .em-pip .em-pip-h { top: 6px; bottom: auto; }
 .em-pip .em-pip-g { bottom: 4px; top: auto; }
 .em-pip svg { margin: 24px 0 22px; }
+/* Oppsett etter Maries skisse (2026-12-10): merkelappene ligger i selve tegningen */
+.em-pip .em-pip-h, .em-pip .em-pip-g { display: none; }
+.em-pip { top: 1.5%; left: 6%; right: 6%; height: 33%; padding: 0; }
+.em-pip svg { margin: 0; width: 100%; height: 100%; }
+.em-pip .em-pill rect { fill: rgba(22, 56, 117, 0.9); }
+.em-pip .em-pill text { display: inline; fill: #fff; font: 700 22px var(--font-body); }
