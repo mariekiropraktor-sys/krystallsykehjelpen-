@@ -15,7 +15,7 @@ type Overlay =
   | { kind: "ring"; cx: number; cy: number; rx: number; ry: number; turn: number; label: string; note?: string }
   // Liggende: stiplet referanselinje (ref) og hel linje (ang), bue og vinkeltall.
   // from: hvis satt, sveiper linjen fra denne vinkelen (viser en dreining).
-  | { kind: "angle"; cx: number; cy: number; ref: number; ang: number; from?: number; label: string; note?: string }
+  | { kind: "angle"; cx: number; cy: number; ref: number; ang: number; from?: number; arcFrom?: number; label: string; note?: string }
   // Skive som bygger videre på en tidligere dreining: svak bue for det som
   // allerede er gjort (from → mid) og tydelig bue for det nye (mid → to).
   | { kind: "dial"; cx: number; cy: number; r: number; from: number; mid: number; to: number; prevLabel: string; label: string; note?: string };
@@ -42,7 +42,8 @@ const GUIDES: Record<string, VideoGuide> = {
       { t: 0, deg: "Hodet 45° mot høyre", overlay: { kind: "ring", cx: 368, cy: 175, rx: 115, ry: 32, turn: 45, label: "45°" } },
       { t: 2.9, deg: "45° mot høyre, 30° bakover", overlay: { kind: "angle", cx: 420, cy: 985, ref: -8, ang: 37, label: "45°", note: "Hodet 30° bakover" } },
       { t: 11.9, deg: "90° mot venstre", overlay: { kind: "angle", cx: 384, cy: 970, ref: -4, ang: -49, from: 41, label: "90°" } },
-      { t: 20.7, deg: "90° + 45° mot venstre", overlay: { kind: "dial", cx: 545, cy: 1000, r: 95, from: 45, mid: -45, to: -90, prevLabel: "90°", label: "+45°", note: "Nesa skrått ned mot gulvet" } },
+      // Bygger videre på steg 3: pilen flyttes 45° til, totalt 135° fra startstillingen.
+      { t: 20.7, deg: "135° mot venstre", overlay: { kind: "angle", cx: 384, cy: 970, ref: -4, ang: -94, from: -49, arcFrom: 41, label: "135°", note: "Nesa skrått ned mot gulvet" } },
       { t: 34.9, deg: "Sitt rolig" },
     ],
   },
@@ -54,7 +55,7 @@ const GUIDES: Record<string, VideoGuide> = {
       { t: 0, deg: "Hodet 45° mot venstre", overlay: { kind: "ring", cx: 296, cy: 250, rx: 115, ry: 32, turn: -45, label: "45°" } },
       { t: 3.1, deg: "45° mot venstre, 30° bakover", overlay: { kind: "angle", cx: 224, cy: 985, ref: 19, ang: -26, label: "45°", note: "Hodet 30° bakover" } },
       { t: 10.3, deg: "90° mot høyre", overlay: { kind: "angle", cx: 272, cy: 976, ref: 7, ang: 52, from: -38, label: "90°" } },
-      { t: 16.5, deg: "90° + 45° mot høyre", overlay: { kind: "dial", cx: 175, cy: 1000, r: 95, from: -45, mid: 45, to: 90, prevLabel: "90°", label: "+45°", note: "Nesa skrått ned mot gulvet" } },
+      { t: 16.5, deg: "135° mot høyre", overlay: { kind: "angle", cx: 272, cy: 976, ref: 7, ang: 97, from: 52, arcFrom: -38, label: "135°", note: "Nesa skrått ned mot gulvet" } },
       { t: 30.5, deg: "Sitt rolig" },
     ],
   },
@@ -119,7 +120,7 @@ function overlaySvg(o: Overlay): string {
   const L = 270;
   const [rx, ry] = pt(o.cx, o.cy, L, o.ref);
   const [ax, ay] = pt(o.cx, o.cy, L, o.ang);
-  const start = o.from ?? o.ref;
+  const start = o.arcFrom ?? o.from ?? o.ref;
   const mid = (start + o.ang) / 2;
   const [lx, ly] = pt(o.cx, o.cy, 215, mid);
   let s = `<path class="vg-ln vg-ref" d="M${o.cx} ${o.cy} L${f(rx)} ${f(ry)}"/>`;
