@@ -6,6 +6,17 @@ import { initEarModel } from "./earModel";
 
 if (document.getElementById("em-root")) {
   const model = initEarModel();
+  // Modellen (buegangen og øyet) legges inne i filmen, i det tomme feltet over
+  // benken. Teksten om hva som skjer blir stående under/ved siden av filmen.
+  const pip = document.querySelector<HTMLElement>(".em-pip");
+  const scene = document.getElementById("em-scene");
+  const degEl = document.querySelector<HTMLElement>(".em-deg");
+  if (pip && scene) {
+    scene.setAttribute("viewBox", "60 0 520 450");
+    if (degEl) pip.appendChild(degEl);
+    pip.appendChild(scene);
+  }
+  const showPip = (on: boolean) => pip?.classList.toggle("on", on);
   let current = -1;
   let side = 0;
 
@@ -23,10 +34,13 @@ if (document.getElementById("em-root")) {
       side = sd; current = -1; model.side(sd);
       const deg = document.querySelector<HTMLElement>(".em-deg");
       if (deg) deg.hidden = true;
+      showPip(false);
     }
-    if (!wrap.classList.contains("is-playing")) return; // forsidebildet styrer ikke modellen
+    if (!wrap.classList.contains("is-playing")) { showPip(false); return; } // forsidebildet styrer ikke modellen
     const cues = (wrap.dataset.cues ?? "").split(",").map(Number);
     const n = stepAt(cues, video.currentTime);
+    // Modellen vises i filmen mens man ligger (steg 2–4), ikke når man sitter.
+    showPip(n >= 1 && n <= 3);
     if (n === current) return;
     // Vinkelen for steget vises også ved modellen.
     const deg = document.querySelector<HTMLElement>(".em-deg");
@@ -43,7 +57,7 @@ if (document.getElementById("em-root")) {
     }, true);
   });
   // Ny film (bytte høyre/venstre) skal starte modellen på nytt med riktig side.
-  const media = document.querySelectorAll(".exv-duo .exv-media, .media-duo .media-main");
+  const media = document.querySelectorAll(".film-stack .exv-media, .film-stack .media-main");
   const mo = new MutationObserver(() => {
     const v = document.querySelector<HTMLVideoElement>(".vcover-wrap[data-model='epley'] video");
     if (v) sync(v);

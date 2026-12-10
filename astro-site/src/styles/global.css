@@ -201,3 +201,20 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .em-deg { display: inline-flex; align-items: center; gap: 8px; margin: 0 4px 8px; padding: 6px 12px; border-radius: 999px; background: var(--navy); color: #fff; font-weight: 700; font-size: 0.88rem; }
 .em-deg[hidden] { display: none; }
 .em-deg::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--turquoise); }
+
+/* Modellen av øret inne i filmen, i det tomme feltet over benken (Epley) */
+.film-stack { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; }
+.em-pip {
+  position: absolute; top: 2.5%; left: 13%; right: 13%; height: 34%; z-index: 2; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 8px 4px;
+  background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border-radius: 14px; box-shadow: 0 6px 18px rgba(14, 38, 80, 0.18);
+  opacity: 0; transform: translateY(-6px); transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.em-pip.on { opacity: 1; transform: none; }
+.em-pip svg { flex: 1; min-height: 0; width: 100%; }
+.em-pip text { display: none; } /* etikettene blir for små her; de står på «Hva skjer i øret» */
+.em-pip .em-deg { margin: 0; font-size: 0.72rem; padding: 3px 10px; }
+/* Teksten øverst i filmen ville havnet bak modellen; samme info står i merkelappen. */
+.film-stack .vg-note { display: none; }
+@media (prefers-reduced-motion: reduce) { .em-pip { transition: none; } }

@@ -160,7 +160,7 @@ function renderExerciseVideo(block: PortableBlock): string {
   const withModel = !earModelUsed && list.some((ex) => hasEarModel(ex.slug));
   if (withModel) earModelUsed = true;
   const mediaBlock = withModel
-    ? `<div class="exv-duo"><div class="exv-media">${media}</div><div class="exv-model"><p class="exv-model-h">Inni øret akkurat nå</p><p class="em-deg" hidden></p>${EAR_MODEL_HTML}</div></div>`
+    ? `<div class="exv-duo"><div class="film-stack"><div class="exv-media">${media}</div><div class="em-pip em" aria-hidden="true"></div></div><div class="exv-model"><p class="exv-model-h">Inni øret akkurat nå</p><p class="em-deg" hidden></p>${EAR_MODEL_HTML}</div></div>`
     : `<div class="exv-media">${media}</div>`;
   return `<figure class="exercise-video" aria-label="Film: ${escapeHtml(name)}">${head}${buttons}${mediaBlock}<div class="exv-links">${links}</div></figure>`;
 }
