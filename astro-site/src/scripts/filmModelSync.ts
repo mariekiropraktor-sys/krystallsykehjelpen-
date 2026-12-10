@@ -20,6 +20,13 @@ if (document.getElementById("em-root")) {
     pip.appendChild(scene);
   }
   const showPip = (on: boolean) => pip?.classList.toggle("on", on);
+  // Modellen legges inni selve filmrammen, så den aldri stikker utenfor kantene.
+  // Når filmen byttes (høyre/venstre), flyttes den samme modellen inn i den nye rammen.
+  const placePip = () => {
+    const wrap = document.querySelector<HTMLElement>(".vcover-wrap[data-model='epley']");
+    if (pip && wrap && pip.parentElement !== wrap) wrap.insertBefore(pip, wrap.querySelector(".vcover"));
+  };
+  placePip();
   let current = -1;
   let side = 0;
 
@@ -62,6 +69,7 @@ if (document.getElementById("em-root")) {
   // Ny film (bytte høyre/venstre) skal starte modellen på nytt med riktig side.
   const media = document.querySelectorAll(".film-stack .exv-media, .film-stack .media-main");
   const mo = new MutationObserver(() => {
+    placePip();
     const v = document.querySelector<HTMLVideoElement>(".vcover-wrap[data-model='epley'] video");
     if (v) sync(v);
   });

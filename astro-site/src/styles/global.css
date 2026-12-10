@@ -217,12 +217,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 /* Modellen av øret inne i filmen, i det tomme feltet over benken (Epley) */
 .film-stack { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; }
 .em-pip {
-  position: absolute; top: 2%; left: 4%; right: 4%; height: 38%; z-index: 2; pointer-events: none;
-  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 8px 4px;
-  background: rgba(255, 255, 255, 0.58); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
-  border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 16px; box-shadow: 0 6px 20px rgba(14, 38, 80, 0.14);
+  /* Variant B (valgt av Marie): ingen boks – buegangen og øyet tegnes rett på
+     veggen i filmen, med en svak hvit glød så de synes. */
+  position: absolute; top: 2%; left: 6%; right: 6%; height: 32%; z-index: 2; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 6px 2px;
   opacity: 0; transform: translateY(-6px); transition: opacity 0.4s ease, transform 0.4s ease;
 }
+.em-pip svg { filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.9)); }
+.em-pip .em-pip-h { text-shadow: 0 0 6px #fff, 0 0 2px #fff; }
 .em-pip.on { opacity: 1; transform: none; }
 .em-pip svg { flex: 1; min-height: 0; width: 100%; }
 .em-pip text { display: none; } /* etikettene blir for små her; de står på «Hva skjer i øret» */
