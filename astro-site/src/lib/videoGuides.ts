@@ -15,10 +15,14 @@ type Overlay =
   | { kind: "ring"; cx: number; cy: number; rx: number; ry: number; turn: number; label: string; note?: string }
   // Liggende: stiplet referanselinje (ref) og hel linje (ang), bue og vinkeltall.
   // from: hvis satt, sveiper linjen fra denne vinkelen (viser en dreining).
-  | { kind: "angle"; cx: number; cy: number; ref: number; ang: number; from?: number; label: string; note?: string };
+  | { kind: "angle"; cx: number; cy: number; ref: number; ang: number; from?: number; label: string; note?: string }
+  // Skive som bygger videre på en tidligere dreining: svak bue for det som
+  // allerede er gjort (from → mid) og tydelig bue for det nye (mid → to).
+  | { kind: "dial"; cx: number; cy: number; r: number; from: number; mid: number; to: number; prevLabel: string; label: string; note?: string };
 
 interface GuideStep {
   t: number; // når steget starter (sekunder)
+  deg?: string; // kort vinkeltekst som også vises ved modellen av øret
   overlay?: Overlay;
 }
 
@@ -35,11 +39,11 @@ const GUIDES: Record<string, VideoGuide> = {
     model: "epley",
     side: 1,
     steps: [
-      { t: 0, overlay: { kind: "ring", cx: 368, cy: 175, rx: 115, ry: 32, turn: 45, label: "45°" } },
-      { t: 2.9, overlay: { kind: "angle", cx: 420, cy: 985, ref: -8, ang: 37, label: "45°", note: "Hodet 30° bakover" } },
-      { t: 11.9, overlay: { kind: "angle", cx: 384, cy: 970, ref: -4, ang: -49, from: 41, label: "90°" } },
-      { t: 20.7, overlay: { kind: "angle", cx: 115, cy: 880, ref: 90, ang: 135, label: "45°", note: "Nesa skrått ned mot gulvet" } },
-      { t: 34.9 },
+      { t: 0, deg: "Hodet 45° mot høyre", overlay: { kind: "ring", cx: 368, cy: 175, rx: 115, ry: 32, turn: 45, label: "45°" } },
+      { t: 2.9, deg: "45° mot høyre, 30° bakover", overlay: { kind: "angle", cx: 420, cy: 985, ref: -8, ang: 37, label: "45°", note: "Hodet 30° bakover" } },
+      { t: 11.9, deg: "90° mot venstre", overlay: { kind: "angle", cx: 384, cy: 970, ref: -4, ang: -49, from: 41, label: "90°" } },
+      { t: 20.7, deg: "90° + 45° mot venstre", overlay: { kind: "dial", cx: 380, cy: 300, r: 120, from: 45, mid: -45, to: -90, prevLabel: "90°", label: "+45°", note: "Nesa skrått ned mot gulvet" } },
+      { t: 34.9, deg: "Sitt rolig" },
     ],
   },
   "epley-venstre": {
@@ -47,11 +51,11 @@ const GUIDES: Record<string, VideoGuide> = {
     model: "epley",
     side: -1,
     steps: [
-      { t: 0, overlay: { kind: "ring", cx: 296, cy: 250, rx: 115, ry: 32, turn: -45, label: "45°" } },
-      { t: 3.1, overlay: { kind: "angle", cx: 224, cy: 985, ref: 19, ang: -26, label: "45°", note: "Hodet 30° bakover" } },
-      { t: 10.3, overlay: { kind: "angle", cx: 272, cy: 976, ref: 7, ang: 52, from: -38, label: "90°" } },
-      { t: 16.5, overlay: { kind: "angle", cx: 595, cy: 870, ref: -90, ang: -135, label: "45°", note: "Nesa skrått ned mot gulvet" } },
-      { t: 30.5 },
+      { t: 0, deg: "Hodet 45° mot venstre", overlay: { kind: "ring", cx: 296, cy: 250, rx: 115, ry: 32, turn: -45, label: "45°" } },
+      { t: 3.1, deg: "45° mot venstre, 30° bakover", overlay: { kind: "angle", cx: 224, cy: 985, ref: 19, ang: -26, label: "45°", note: "Hodet 30° bakover" } },
+      { t: 10.3, deg: "90° mot høyre", overlay: { kind: "angle", cx: 272, cy: 976, ref: 7, ang: 52, from: -38, label: "90°" } },
+      { t: 16.5, deg: "90° + 45° mot høyre", overlay: { kind: "dial", cx: 340, cy: 300, r: 120, from: -45, mid: 45, to: 90, prevLabel: "90°", label: "+45°", note: "Nesa skrått ned mot gulvet" } },
+      { t: 30.5, deg: "Sitt rolig" },
     ],
   },
 };
@@ -82,7 +86,23 @@ function note(text: string): string {
   return `<g class="vg-note" transform="translate(${W / 2} 92)"><rect x="${f(-w / 2)}" y="-23" width="${w}" height="46" rx="23"/><text text-anchor="middle" y="8">${text}</text></g>`;
 }
 
+function dialSvg(o: Extract<Overlay, { kind: "dial" }>): string {
+  const { cx, cy, r } = o;
+  const [px, py] = pt(cx, cy, r - 30, (o.from + o.mid) / 2);
+  const [lx, ly] = pt(cx, cy, r + 50, (o.mid + o.to) / 2);
+  return `<circle class="vg-face" cx="${cx}" cy="${cy}" r="${r}"/>`
+    + `<path class="vg-ln vg-ref" d="M${cx} ${cy - r + 14} L${cx} ${cy - r - 14}"/>`
+    + `<path class="vg-arc vg-prev" d="${arc(cx, cy, r, o.from, o.mid)}"/>`
+    + `<path class="vg-arc vg-draw" d="${arc(cx, cy, r, o.mid, o.to)}"/>`
+    // hodet sett ovenfra, med nesa som pil, dreid til sluttvinkelen
+    + `<g transform="rotate(${o.to} ${cx} ${cy})"><ellipse class="vg-head" cx="${cx}" cy="${cy}" rx="34" ry="40"/><path class="vg-nose" d="M${cx - 14} ${cy - 36} L${cx} ${cy - 64} L${cx + 14} ${cy - 36} Z"/></g>`
+    + `<text class="vg-prevtxt" x="${f(px)}" y="${f(py + 10)}" text-anchor="middle">${o.prevLabel}</text>`
+    + label(lx, ly, o.label)
+    + (o.note ? note(o.note) : "");
+}
+
 function overlaySvg(o: Overlay): string {
+  if (o.kind === "dial") return dialSvg(o);
   if (o.kind === "ring") {
     const a = rad(o.turn);
     const ex = o.cx + o.rx * Math.sin(a);
@@ -137,7 +157,7 @@ export function videoGuideSvg(slug?: string | null): string {
 export function videoGuideAttrs(slug?: string | null): string {
   const g = slug ? GUIDES[slug] : undefined;
   if (!g?.model) return "";
-  return ` data-model="${g.model}" data-side="${g.side ?? 1}" data-cues="${g.steps.map((st) => st.t).join(",")}"`;
+  return ` data-model="${g.model}" data-side="${g.side ?? 1}" data-cues="${g.steps.map((st) => st.t).join(",")}" data-degs="${g.steps.map((st) => st.deg ?? "").join("|")}"`;
 }
 
 export function hasEarModel(slug?: string | null): boolean {

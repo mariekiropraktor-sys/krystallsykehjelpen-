@@ -19,11 +19,19 @@ if (document.getElementById("em-root")) {
     const wrap = video.closest<HTMLElement>(".vcover-wrap[data-model='epley']");
     if (!wrap) return;
     const sd = Number(wrap.dataset.side) || 1;
-    if (sd !== side) { side = sd; current = -1; model.side(sd); }
+    if (sd !== side) {
+      side = sd; current = -1; model.side(sd);
+      const deg = document.querySelector<HTMLElement>(".em-deg");
+      if (deg) deg.hidden = true;
+    }
     if (!wrap.classList.contains("is-playing")) return; // forsidebildet styrer ikke modellen
     const cues = (wrap.dataset.cues ?? "").split(",").map(Number);
     const n = stepAt(cues, video.currentTime);
     if (n === current) return;
+    // Vinkelen for steget vises også ved modellen.
+    const deg = document.querySelector<HTMLElement>(".em-deg");
+    const text = (wrap.dataset.degs ?? "").split("|")[n] ?? "";
+    if (deg) { deg.textContent = text; deg.hidden = !text; }
     if (n === current + 1 && n >= 1) model.go(n - 1);
     else { model.reset(); if (n >= 1) model.go(n - 1); }
     current = n;
