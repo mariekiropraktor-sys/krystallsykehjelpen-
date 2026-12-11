@@ -150,3 +150,128 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .vcover-wrap.is-playing .vcover { opacity: 0; pointer-events: none; }
 @keyframes vcover-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .vcover-ring { animation: none; } .vcover, .vcover-play { transition: none; } }
+
+
+/* Vinkellinjer oppå øvelsesfilmen (src/lib/videoGuides.ts) */
+.vg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.vg-step { opacity: 0; transition: opacity 0.35s ease; }
+.vg-step.on { opacity: 1; }
+.vg-ln { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(14, 38, 80, 0.9)); }
+.vg-ref { stroke-width: 4; stroke-dasharray: 12 13; opacity: 0.85; }
+.vg-ghost { stroke-width: 4; stroke-dasharray: 3 11; opacity: 0.5; }
+.vg-ring { fill: none; stroke: #fff; stroke-width: 3.5; stroke-dasharray: 9 10; opacity: 0.8; filter: drop-shadow(0 0 3px rgba(14, 38, 80, 0.9)); }
+.vg-arc { fill: none; stroke: var(--turquoise); stroke-width: 10; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(14, 38, 80, 0.7)); }
+.vg-dot { fill: var(--turquoise); stroke: #fff; stroke-width: 3.5; }
+.vg-lab rect { fill: rgba(14, 38, 80, 0.88); }
+.vg-lab text { fill: #fff; font: 600 38px var(--font-display); }
+.vg-note rect { fill: rgba(255, 255, 255, 0.94); }
+.vg-note text { fill: var(--navy); font: 700 25px var(--font-body); }
+.vg-step.on .vg-draw { stroke-dasharray: 900; stroke-dashoffset: 900; animation: vg-draw 0.9s 0.15s ease forwards; }
+.vg-step.on .vg-sweep { transform-box: view-box; animation: vg-sweep 1.3s 0.1s ease-in-out both; }
+.vg-step.on .vg-lab, .vg-step.on .vg-note { animation: vg-fade 0.4s 0.8s both; }
+/* Buen vokser i takt med pilen (samme tid som vg-sweep) */
+.vg-step.on .vg-grow { stroke-dasharray: var(--vg-len) 9999; animation: vg-grow 1.3s 0.1s ease-in-out both; }
+@keyframes vg-grow { from { stroke-dasharray: var(--vg-pre) 9999; } to { stroke-dasharray: var(--vg-len) 9999; } }
+/* Forrige vinkeltall (f.eks. 90°) står til pilen er ferdig, så tar det nye over */
+.vg-step.on .vg-prevlab .vg-lab { animation: vg-out 1.4s both; }
+@keyframes vg-out { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.vg-step.on .vg-prevlab ~ .vg-lab { animation: vg-fade 0.4s 1.3s both; }
+/* Steg 4: pilen og buen arbeider seg rolig fra 90° til 135° mens man ruller over */
+.vg-step.on .vg-slow .vg-sweep, .vg-step.on .vg-slow .vg-grow { animation-duration: 3s; }
+.vg-step.on .vg-slow .vg-prevlab .vg-lab { animation-duration: 3.2s; }
+.vg-step.on .vg-slow .vg-prevlab ~ .vg-lab { animation-delay: 3s; }
+@keyframes vg-draw { to { stroke-dashoffset: 0; } }
+@keyframes vg-sweep { from { transform: rotate(var(--vg-from)); } to { transform: rotate(0deg); } }
+@keyframes vg-fade { from { opacity: 0; } }
+/* Ringen er stiplet, så den tegnes ikke opp */
+.vg-step.on .vg-ring { animation: vg-fade 0.4s both; }
+@media (prefers-reduced-motion: reduce) {
+  .vg-step.on .vg-draw, .vg-step.on .vg-sweep, .vg-step.on .vg-lab, .vg-step.on .vg-note, .vg-step.on .vg-ring, .vg-step.on .vg-grow { animation: none; stroke-dashoffset: 0; }
+  .vg-step.on .vg-prevlab { display: none; }
+}
+
+/* Film og krystallmodell side om side (Epley). Under hverandre på smale skjermer. */
+.exv-duo, .media-duo { display: grid; gap: 14px; align-items: start; }
+.media-duo { margin-bottom: 28px; }
+.media-duo .media-cover { margin-bottom: 0; }
+@media (min-width: 720px) {
+  .exv-duo, .media-duo { grid-template-columns: auto minmax(0, 1fr); }
+  .exv-duo .vcover-wrap, .media-duo .vcover-wrap { --vcover-h: min(72vh, 540px); }
+}
+.exv-model { min-width: 0; background: #fff; border-radius: var(--radius); padding: 12px 12px 4px; box-shadow: 0 8px 24px rgba(22, 56, 117, 0.07); }
+.exv-model-h { margin: 2px 4px 6px; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; color: var(--navy); }
+.exv-model .em .stage { box-shadow: none; padding: 0; }
+.exv-model .em .live { margin-top: 6px; padding: 12px 14px; }
+@media (max-width: 719px) { .exv-model .em .stage svg { max-height: 260px; } }
+.vg-face { fill: rgba(14, 38, 80, 0.55); stroke: rgba(255, 255, 255, 0.5); stroke-width: 3; }
+.vg-prev { opacity: 0.4; }
+.vg-head { fill: #fff; }
+.vg-nose { fill: var(--turquoise); }
+.vg-prevtxt { fill: #fff; font: 600 30px var(--font-display); opacity: 0.75; paint-order: stroke; stroke: rgba(14, 38, 80, 0.8); stroke-width: 6px; }
+
+/* Vinkeltekst ved modellen av øret (fylles av src/scripts/filmModelSync.ts) */
+.em-deg { display: inline-flex; align-items: center; gap: 8px; margin: 0 4px 8px; padding: 6px 12px; border-radius: 999px; background: var(--navy); color: #fff; font-weight: 700; font-size: 0.88rem; }
+.em-deg[hidden] { display: none; }
+.em-deg::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--turquoise); }
+
+/* Modellen av øret inne i filmen, i det tomme feltet over benken (Epley) */
+.film-stack { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; }
+.em-pip {
+  /* Variant B (valgt av Marie): ingen boks – buegangen og øyet tegnes rett på
+     veggen i filmen, med en svak hvit glød så de synes. */
+  position: absolute; top: 1.5%; left: 4%; right: 4%; height: 37%; z-index: 2; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 6px 2px;
+  opacity: 0; transform: translateY(-6px); transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.em-pip svg { filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.9)); }
+.em-pip .em-pip-h { text-shadow: 0 0 6px #fff, 0 0 2px #fff; }
+.em-pip.on { opacity: 1; transform: none; }
+.em-pip svg { flex: 1; min-height: 0; width: 100%; }
+.em-pip text { display: none; } /* etikettene blir for små her; de står på «Hva skjer i øret» */
+.em-pip .svgm text { display: inline; font-size: 22px; font-weight: 700; fill: var(--navy); }
+.em-pip .svgm path { stroke: var(--navy); stroke-width: 3.5; }
+.em-pip .em-deg { margin: 0; font-size: 0.72rem; padding: 3px 10px; }
+/* Teksten øverst i filmen ville havnet bak modellen; samme info står i merkelappen. */
+.film-stack .vg-note { display: none; }
+@media (prefers-reduced-motion: reduce) { .em-pip { transition: none; } }
+
+/* Sammenhengende vinkelmåler (Epley): vises mens man ligger, beveger seg med filmen */
+.vg-track { opacity: 0; transition: opacity 0.4s ease; }
+.vg-track.on { opacity: 1; }
+/* Stiplet linje og første bue (45°) vises bare før hodet snus videre */
+.vg-track .vg-ref, .vg-track .vg-first { opacity: 0; transition: opacity 0.4s ease; }
+.vg-track.first .vg-ref, .vg-track.first .vg-first { opacity: 1; }
+.vg-track .vg-tlab { transition: opacity 0.25s ease; }
+
+/* Opprydding: teksten under filmen forklarer bare hva som skjer i øret.
+   Stegnavnet står allerede i filmen, og tittelen står over filmen. */
+.exv-model .em .livelab { display: none; }
+.exv-model .em #em-liveTxt b { display: none; }
+.exv-model .em .live { margin-top: 0; }
+/* Modellkortet skal ligge innenfor filmen, ikke stikke utenfor */
+.film-stack .exv-media, .film-stack .media-main,
+.post-body .film-stack .exv-media { display: block; width: fit-content; max-width: 100%; }
+.exv-model-intro { margin: 0 4px 10px; font-size: 0.92rem; line-height: 1.55; color: var(--ink-soft, #55616f); }
+/* Overskriften står i modellkortet inne i filmen */
+.em-pip .em-pip-h { position: absolute; top: 9px; left: 12px; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 0.82rem; color: var(--navy); line-height: 1.2; }
+.em-pip #em-head { display: none; }
+.exv-model { padding-top: 14px; }
+/* «Tyngdekraft» som egen merkelapp nede til venstre i modellen (pila i tegningen skjules) */
+.em-pip .svgm { display: none; }
+.em-pip .em-pip-g { position: absolute; left: 12px; bottom: 6px; margin: 0; font-weight: 700; font-size: 0.78rem; color: var(--navy); text-shadow: 0 0 6px #fff, 0 0 2px #fff; }
+/* Merkelappene i modellen (valgt av Marie): mørke «piller» som vinkeltallene,
+   «Hva skjer i øret» midt øverst og «Tyngdekraft» midt nederst. */
+.em-pip .em-pip-h, .em-pip .em-pip-g {
+  position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; margin: 0;
+  background: rgba(22, 56, 117, 0.9); color: #fff; text-shadow: none; padding: 5px 12px; border-radius: 999px;
+  font-family: var(--font-body); font-weight: 700; font-size: 0.76rem; line-height: 1.2;
+}
+.em-pip .em-pip-h { top: 6px; bottom: auto; }
+.em-pip .em-pip-g { bottom: 4px; top: auto; }
+.em-pip svg { margin: 24px 0 22px; }
+/* Oppsett etter Maries skisse (2026-12-10): merkelappene ligger i selve tegningen */
+.em-pip .em-pip-h, .em-pip .em-pip-g { display: none; }
+.em-pip { top: 1.5%; left: 6%; right: 6%; height: 33%; padding: 0; }
+.em-pip svg { margin: 0; width: 100%; height: 100%; }
+.em-pip .em-pill rect { fill: rgba(22, 56, 117, 0.9); }
+.em-pip .em-pill text { display: inline; fill: #fff; font: 700 25px var(--font-body); }

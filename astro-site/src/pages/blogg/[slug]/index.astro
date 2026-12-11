@@ -4,6 +4,7 @@ import { safeFetch } from "../../../lib/safeFetch";
 import { blogPreviewClient, isPreviewingDrafts } from "../../../lib/blogPreviewClient";
 import { blocksToHtml, extractHeadings, estimateReadingTime } from "../../../lib/portableText";
 import { urlForImage } from "../../../lib/sanityImage";
+import "../../../styles/earModel.css";
 
 export async function getStaticPaths() {
   try {
@@ -277,6 +278,7 @@ const faqJsonLd = post?.faq?.length && {
 </Layout>
 
 <script>
+  import "../../../scripts/filmModelSync";
   import { videoWithCoverHtml } from "../../../lib/videoCover";
   // «Øvelse med film»: bytt mellom høyre og venstre side. Oppdaterer
   // filmen, teksten «…, høyre side» i boksens tittel og steg-for-steg-lenken.
@@ -291,6 +293,7 @@ const faqJsonLd = post?.faq?.length && {
           media.innerHTML = src
             ? videoWithCoverHtml({
                 src,
+                slug: btn.getAttribute("data-slug"),
                 title: btn.getAttribute("data-name") ?? "",
                 side: btn.getAttribute("data-side-label") || undefined,
                 meta: btn.getAttribute("data-meta") || undefined,

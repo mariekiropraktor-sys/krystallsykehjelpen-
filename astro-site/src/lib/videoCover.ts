@@ -17,6 +17,8 @@ function esc(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
+import { videoGuideSvg, videoGuideAttrs } from "./videoGuides";
+
 // Logoens prikkring: prikkene minker rundt sirkelen, marine → lyseblå → fersken.
 const DOT_RING = `<svg class="vcover-ring" viewBox="0 0 150 150" aria-hidden="true"><circle cx="64.2" cy="13.9" r="7.2" fill="#1e4c96"/><circle cx="76.7" cy="13.0" r="7.0" fill="#1e4c96"/><circle cx="89.2" cy="14.6" r="6.8" fill="#1e4c96"/><circle cx="101.0" cy="18.7" r="6.5" fill="#2a63ad"/><circle cx="111.8" cy="25.1" r="6.3" fill="#2a63ad"/><circle cx="121.1" cy="33.5" r="6.1" fill="#2a63ad"/><circle cx="128.5" cy="43.6" r="5.9" fill="#3a7cc2"/><circle cx="133.7" cy="55.0" r="5.6" fill="#3a7cc2"/><circle cx="136.5" cy="67.2" r="5.4" fill="#3a7cc2"/><circle cx="136.8" cy="79.8" r="5.2" fill="#5296d1"/><circle cx="134.6" cy="92.1" r="5.0" fill="#5296d1"/><circle cx="129.9" cy="103.7" r="4.7" fill="#5296d1"/><circle cx="123.0" cy="114.2" r="4.5" fill="#6fb0dd"/><circle cx="114.2" cy="123.0" r="4.3" fill="#6fb0dd"/><circle cx="103.7" cy="129.9" r="4.1" fill="#8cc6e6"/><circle cx="92.1" cy="134.6" r="3.8" fill="#8cc6e6"/><circle cx="79.8" cy="136.8" r="3.6" fill="#8cc6e6"/><circle cx="67.2" cy="136.5" r="3.4" fill="#a9d6ec"/><circle cx="55.0" cy="133.7" r="3.2" fill="#a9d6ec"/><circle cx="43.6" cy="128.5" r="2.9" fill="#a9d6ec"/><circle cx="33.5" cy="121.1" r="2.7" fill="#e9c9b0"/><circle cx="25.1" cy="111.8" r="2.5" fill="#e9c9b0"/><circle cx="18.7" cy="101.0" r="2.3" fill="#e9c9b0"/><circle cx="14.6" cy="89.2" r="2.0" fill="#f0d6c0"/><circle cx="13.0" cy="76.7" r="1.8" fill="#f0d6c0"/><circle cx="13.9" cy="64.2" r="1.6" fill="#f0d6c0"/></svg>`;
 
@@ -35,6 +37,7 @@ export function posterTimeFor(slug?: string | null, fromSanity?: number | null):
 
 export interface VideoCoverOptions {
   src: string;
+  slug?: string | null; // øvelsens slug — gir vinkellinjer hvis øvelsen har det (videoGuides.ts)
   title: string;
   side?: string; // f.eks. «Høyre side»
   meta?: string; // f.eks. «5 steg · ca. 1 min»
@@ -48,8 +51,9 @@ export function videoWithCoverHtml(opts: VideoCoverOptions): string {
   const posterTime = opts.posterTime ?? 8;
   const label = `Spill av film: ${opts.title}${opts.side ? `, ${opts.side.toLowerCase()}` : ""}`;
   const info = [opts.side, opts.meta].filter(Boolean).join(" · ");
-  return `<div class="vcover-wrap${opts.extraClass ? ` ${esc(opts.extraClass)}` : ""}">`
+  return `<div class="vcover-wrap${opts.extraClass ? ` ${esc(opts.extraClass)}` : ""}"${videoGuideAttrs(opts.slug)}>`
     + `<video class="vcover-video" src="${esc(opts.src)}#t=${posterTime}" playsinline preload="metadata"></video>`
+    + videoGuideSvg(opts.slug)
     + `<button type="button" class="vcover" aria-label="${esc(label)}">`
     + `<span class="vcover-shade" aria-hidden="true"></span>`
     + `<span class="vcover-bottom">`

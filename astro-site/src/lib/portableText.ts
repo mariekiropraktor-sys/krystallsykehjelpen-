@@ -6,6 +6,8 @@
 // uten eksterne pakker utover resten av prosjektet.
 
 import { videoWithCoverHtml, exerciseMeta, posterTimeFor } from "./videoCover";
+import { hasEarModel } from "./videoGuides";
+import { EAR_MODEL_HTML } from "./earModelMarkup";
 import { urlForImage } from "./sanityImage";
 
 type PortableSpan = {
@@ -127,6 +129,9 @@ function exerciseName(title?: string): string {
 // øvelsens navn øverst, så det er tydelig hvilken øvelse filmen hører til.
 // Med to øvelser (høyre/venstre) får leseren en tydelig sidevelger — byttet
 // håndteres av et lite skript i blogg/[slug]/index.astro.
+// Settes per blocksToHtml-kall, så modellen bare tas med i første Epley-boks.
+let earModelUsed = false;
+
 function renderExerciseVideo(block: PortableBlock): string {
   const list = (block.exercises ?? []).filter((ex) => ex && ex.slug);
   if (!list.length) return "";
@@ -134,14 +139,14 @@ function renderExerciseVideo(block: PortableBlock): string {
   const name = exerciseName(first.title) || "Øvelsen";
   const sideText = (ex: { side?: string }) => (SIDE_LABEL[ex.side ?? ""] ?? "").toLowerCase();
   const media = first.video
-    ? videoWithCoverHtml({ src: first.video, title: name, side: list.length > 1 ? SIDE_LABEL[first.side ?? ""] : undefined, meta: exerciseMeta(first.stepCount, first.duration), posterTime: posterTimeFor(first.slug, first.posterTime) })
+    ? videoWithCoverHtml({ src: first.video, slug: first.slug, title: name, side: list.length > 1 ? SIDE_LABEL[first.side ?? ""] : undefined, meta: exerciseMeta(first.stepCount, first.duration), posterTime: posterTimeFor(first.slug, first.posterTime) })
     : `<div class="exv-soon">Video kommer snart</div>`;
   const head = `<div class="exv-head"><span class="exv-kicker">Film av øvelsen</span><span class="exv-title">${escapeHtml(name)}${
     list.length > 1 ? `<span class="exv-current">, ${escapeHtml(sideText(first))}</span>` : ""
   }</span></div>`;
   const buttons = list.length > 1
     ? `<div class="exv-picker"><span class="exv-picker-label" id="exv-l-${escapeHtml(first.slug ?? "")}">Velg side</span><div class="exv-sides" role="group" aria-labelledby="exv-l-${escapeHtml(first.slug ?? "")}">${list
-        .map((ex) => `<button type="button" class="exv-side${ex === first ? " is-active" : ""}" aria-pressed="${ex === first}" data-side="${escapeHtml(ex.side ?? "")}" data-side-text="${escapeHtml(sideText(ex))}" data-video="${ex.video ? escapeHtml(ex.video) : ""}" data-name="${escapeHtml(name)}" data-side-label="${escapeHtml(SIDE_LABEL[ex.side ?? ""] ?? "")}" data-meta="${escapeHtml(exerciseMeta(ex.stepCount, ex.duration))}" data-poster="${posterTimeFor(ex.slug, ex.posterTime) ?? ""}">${escapeHtml(SIDE_LABEL[ex.side ?? ""] ?? ex.title ?? "")}</button>`)
+        .map((ex) => `<button type="button" class="exv-side${ex === first ? " is-active" : ""}" aria-pressed="${ex === first}" data-side="${escapeHtml(ex.side ?? "")}" data-side-text="${escapeHtml(sideText(ex))}" data-video="${ex.video ? escapeHtml(ex.video) : ""}" data-name="${escapeHtml(name)}" data-side-label="${escapeHtml(SIDE_LABEL[ex.side ?? ""] ?? "")}" data-meta="${escapeHtml(exerciseMeta(ex.stepCount, ex.duration))}" data-poster="${posterTimeFor(ex.slug, ex.posterTime) ?? ""}" data-slug="${escapeHtml(ex.slug ?? "")}">${escapeHtml(SIDE_LABEL[ex.side ?? ""] ?? ex.title ?? "")}</button>`)
         .join("")}</div></div>`
     : "";
   const links = list
@@ -151,7 +156,13 @@ function renderExerciseVideo(block: PortableBlock): string {
       return `<a href="/ovelsesbibliotek/${escapeHtml(ex.groupSlug ?? "")}/${escapeHtml(ex.slug ?? "")}/" class="exv-link" data-side="${escapeHtml(ex.side ?? "")}"${hidden}>${label}</a>`;
     })
     .join("");
-  return `<figure class="exercise-video" aria-label="Film: ${escapeHtml(name)}">${head}${buttons}<div class="exv-media">${media}</div><div class="exv-links">${links}</div></figure>`;
+  // Krystallmodellen ved siden av filmen (bare Epley, og bare én gang per side).
+  const withModel = !earModelUsed && list.some((ex) => hasEarModel(ex.slug));
+  if (withModel) earModelUsed = true;
+  const mediaBlock = withModel
+    ? `<div class="exv-duo"><div class="film-stack"><div class="exv-media">${media}</div><div class="em-pip em" aria-hidden="true"><p class="em-pip-h">Hva skjer i øret</p><p class="em-pip-g"><span aria-hidden="true">↓</span> Tyngdekraft</p></div></div><div class="exv-model"><p class="exv-model-intro">Øverst i filmen ser du hvordan krystallene (de små kulene) ruller ut av buegangen mens du snur hodet. Øyet viser rykningene du kan merke underveis.</p>${EAR_MODEL_HTML}</div></div>`
+    : `<div class="exv-media">${media}</div>`;
+  return `<figure class="exercise-video" aria-label="Film: ${escapeHtml(name)}">${head}${buttons}${mediaBlock}<div class="exv-links">${links}</div></figure>`;
 }
 
 // Rendrer en full portable text-array til HTML, inkludert blokk-nivå
@@ -160,6 +171,7 @@ function renderExerciseVideo(block: PortableBlock): string {
 // den forutsetter at hver blokk er ett avsnitt.
 export function blocksToHtml(blocks?: PortableBlock[]): string {
   if (!blocks?.length) return "";
+  earModelUsed = false;
   let html = "";
   let i = 0;
   while (i < blocks.length) {

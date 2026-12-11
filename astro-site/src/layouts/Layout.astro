@@ -89,6 +89,77 @@ const ogImage = new URL(image ?? DEFAULT_OG_IMAGE, Astro.site).href;
       video.play().catch(() => {});
       video.focus();
     });
+    // Vinkellinjer (src/lib/videoGuides.ts): vis steget som hører til filmens tid.
+    function syncGuide(video: HTMLVideoElement) {
+      const svg = video.parentElement?.querySelector(".vg");
+      if (!svg) return;
+      const t = video.currentTime;
+      svg.querySelectorAll<SVGGElement>(".vg-step").forEach((g) => {
+        const on = t >= Number(g.dataset.from) && t < Number(g.dataset.to);
+        if (on !== g.classList.contains("on")) g.classList.toggle("on", on);
+      });
+    }
+    // Sammenhengende vinkelmåler (.vg-track): pil, bue og tall følger filmens tid jevnt.
+    const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    const P = (cx: number, cy: number, r: number, a: number) => [cx + r * Math.sin((a * Math.PI) / 180), cy - r * Math.cos((a * Math.PI) / 180)];
+    function arcD(cx: number, cy: number, r: number, a0: number, a1: number) {
+      if (Math.abs(a1 - a0) < 0.5) return "";
+      const [x0, y0] = P(cx, cy, r, a0), [x1, y1] = P(cx, cy, r, a1);
+      return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} ${a1 > a0 ? 1 : 0} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+    }
+    function syncTrack(svg: Element, t: number) {
+      const g = svg.querySelector<SVGGElement>(".vg-track");
+      if (!g) return;
+      const on = t >= Number(g.dataset.from) && t < Number(g.dataset.to);
+      g.classList.toggle("on", on);
+      if (!on) return;
+      const cx = Number(g.dataset.cx), cy = Number(g.dataset.cy), ref = Number(g.dataset.ref), start = Number(g.dataset.start);
+      const keys = (g.dataset.keys ?? "").split(",").map((k) => k.split(":").map(Number));
+      let a = keys[0][1];
+      for (let i = 0; i < keys.length - 1; i++) {
+        const [t0, a0] = keys[i], [t1, a1] = keys[i + 1];
+        if (t >= t1) a = a1;
+        else if (t >= t0) { a = a0 + (a1 - a0) * ease((t - t0) / (t1 - t0)); break; }
+      }
+      const [px, py] = P(cx, cy, 270, a);
+      g.querySelector(".vg-pointer")?.setAttribute("d", `M${cx} ${cy} L${px.toFixed(1)} ${py.toFixed(1)}`);
+      g.querySelector(".vg-main")?.setAttribute("d", arcD(cx, cy, 150, start, a));
+      // Før hodet snus videre: stiplet linje rett frem, pil på 45° og «45°».
+      // Når hodet snus: pilen etterlater en hel strek der den sto (45°), og buen
+      // mellom de to strekene vokser sammenhengende til 90° og videre til 135°.
+      const turned = Math.abs(a - start);
+      const moved = turned > 1;
+      g.classList.toggle("first", !moved);
+      const lab = g.querySelector<SVGGElement>(".vg-tlab");
+      const txt = lab?.querySelector("text");
+      if (lab && txt) {
+        lab.style.opacity = moved && turned < 45 ? "0" : "1";
+        const mid = moved ? (start + a) / 2 : (ref + start) / 2;
+        const [lx, ly] = P(cx, cy, 215, mid);
+        lab.setAttribute("transform", `translate(${lx.toFixed(1)} ${ly.toFixed(1)})`);
+        txt.textContent = moved ? `${Math.round(turned / 5) * 5}°` : "45°";
+      }
+    }
+    let trackRaf = 0;
+    function trackLoop() {
+      trackRaf = 0;
+      let playing = false;
+      document.querySelectorAll<HTMLVideoElement>(".vcover-video").forEach((v) => {
+        const svg = v.parentElement?.querySelector(".vg");
+        if (svg) syncTrack(svg, v.currentTime);
+        if (!v.paused && !v.ended) playing = true;
+      });
+      if (playing) trackRaf = requestAnimationFrame(trackLoop);
+    }
+    const kickTrack = () => { if (!trackRaf) trackRaf = requestAnimationFrame(trackLoop); };
+    ["play", "seeked", "timeupdate", "loadeddata"].forEach((type) => document.addEventListener(type, kickTrack, true));
+
+    ["timeupdate", "seeked", "loadedmetadata", "loadeddata"].forEach((type) => {
+      document.addEventListener(type, (event) => {
+        const video = event.target;
+        if (video instanceof HTMLVideoElement && video.classList.contains("vcover-video")) syncGuide(video);
+      }, true);
+    });
     // Tilpass rammen til filmens faktiske format (stående eller liggende).
     const fitCover = (video: HTMLVideoElement) => {
       const wrap = video.closest(".vcover-wrap") as HTMLElement | null;
@@ -102,6 +173,7 @@ const ogImage = new URL(image ?? DEFAULT_OG_IMAGE, Astro.site).href;
     }, true);
     document.querySelectorAll<HTMLVideoElement>(".vcover-video").forEach((video) => {
       if (video.readyState >= 1) fitCover(video);
+      syncGuide(video);
     });
   </script>
 </body>
