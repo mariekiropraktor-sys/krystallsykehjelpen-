@@ -17,23 +17,33 @@ if (document.getElementById("em-root")) {
     // Oppsett etter Maries skisse: buegangen til venstre og øyet til høyre på
     // samme linje, med «Dette skjer i øret» og «Dette skjer i øyet» på én rad over.
     // Merkelappene tegnes i samme SVG, så de alltid står riktig i forhold til tegningen.
-    scene.setAttribute("viewBox", "-5 -50 730 495");
-    document.getElementById("em-eye")?.setAttribute("transform", "translate(595 240) scale(1.4)");
+    const L = (window as any).__emLayout ?? 1;
+    const eyeEl = document.getElementById("em-eye");
     const NS = "http://www.w3.org/2000/svg";
     const pill = (x: number, y: number, text: string) => {
       const g = document.createElementNS(NS, "g");
       g.setAttribute("class", "em-pill");
-      const w = text.length * 13 + 36;
+      const w = text.length * 14 + 40;
       const r = document.createElementNS(NS, "rect");
-      Object.entries({ x: x - w / 2, y: y - 22, width: w, height: 44, rx: 22 }).forEach(([k, v]) => r.setAttribute(k, String(v)));
+      Object.entries({ x: x - w / 2, y: y - 24, width: w, height: 48, rx: 24 }).forEach(([k, v]) => r.setAttribute(k, String(v)));
       const t = document.createElementNS(NS, "text");
-      Object.entries({ x, y: y + 8, "text-anchor": "middle" }).forEach(([k, v]) => t.setAttribute(k, String(v)));
+      Object.entries({ x, y: y + 9, "text-anchor": "middle" }).forEach(([k, v]) => t.setAttribute(k, String(v)));
       t.textContent = text;
       g.append(r, t);
       scene.appendChild(g);
     };
-    pill(240, -18, "Dette skjer i øret");
-    pill(595, -18, "Dette skjer i øyet");
+    if (L === 1) {
+      // Som Maries Canva-skisse: tittel rett over buegangen, merkelapp rett under øyet.
+      scene.setAttribute("viewBox", "-10 -45 740 495");
+      eyeEl?.setAttribute("transform", "translate(565 200) scale(1.7)");
+      pill(240, -12, "Dette skjer i øret");
+      pill(565, 285, "Dette skjer i øyet");
+    } else {
+      scene.setAttribute("viewBox", "-10 -45 740 495");
+      eyeEl?.setAttribute("transform", "translate(565 240) scale(1.7)");
+      pill(240, -12, "Dette skjer i øret");
+      pill(565, -12, "Dette skjer i øyet");
+    }
     if (degEl) pip.appendChild(degEl);
     pip.appendChild(scene);
   }
