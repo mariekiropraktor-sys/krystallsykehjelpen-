@@ -34,7 +34,7 @@ export function initEarModel(){
   var G=450,F=7,LAT=350,EYE_LAG=700; // roligere krystaller enn på «Hva skjer i øret»; øynene reagerer litt etter at krystallene har begynt å rulle; // kortere forsinkelse enn på «Hva skjer i øret», så krystallene følger tyngdekraften mens filmen går
 
   function stepPhysics(dt){
-    if(!st.loose||st.home||st.entering) return;
+    if(!st.loose||st.home||st.entering||st.frozen) return;
     if(st.s>L_ARC+4){ // inne i utriculus: krystallene synker ned mot macula
       st.v=55; st.s+=st.v*dt;
       if(st.s>=TOTAL){st.s=TOTAL;st.v=0;st.home=true}
@@ -240,9 +240,14 @@ export function initEarModel(){
   // ampullen (kraftig nystagmus); deretter 90° om gangen mot frisk side til de
   // går ut av buegangen og tilbake i utriculus.
   var HC0=70,HC_SEQ=[[-20,'Hodet mot syk side'],[70,'Hodet rett opp'],[160,'Hodet mot frisk side'],[250,'På magen'],[340,'På siden']];
+  // Gufoni: krystallene ligger i den bakre delen av buegangen mens man sitter
+  // (tyngdekraften virker da nesten på tvers av buegangen, så de ligger stille).
+  // Rask nedlegging på frisk side og nesa mot gulvet fører dem ut i utriculus.
+  var GUF_SEQ=[[170,'På frisk side'],[260,'Nesa mot gulvet']],GUF_A=-30;
   function epGo(i,dur){
     var A=st.side>0?'høyre':'venstre',B=st.side>0?'venstre':'høyre';
-    var seq=st.kind==='hc'?HC_SEQ:[[120,'Hodet bakover, mot '+A],[210,'Hodet vridd mot '+B],[300,B.charAt(0).toUpperCase()+B.slice(1)+' side, nesa ned'],[360,'Sitter']];
+    st.frozen=false;
+    var seq=st.kind==='hc'?(st.seq==='gufoni'?GUF_SEQ:HC_SEQ):[[120,'Hodet bakover, mot '+A],[210,'Hodet vridd mot '+B],[300,B.charAt(0).toUpperCase()+B.slice(1)+' side, nesa ned'],[360,'Sitter']];
     if(!seq[i])return;
     if(st.mode!=='ep')setMode('ep');
     st.started=true;st.busy=true;st.queue=[];
@@ -250,11 +255,11 @@ export function initEarModel(){
     if(st.kind!=='hc'&&i===3)st.queue=[function(){st.theta=0;st.busy=false;draw();$('stTitle').textContent='Krystallene er ført tilbake til utriculus'}];
   }
   function epReset(){st.queue=[];st.busy=false;setEar(st.ear);
-    if(st.kind==='hc'){st.theta=HC0;st.s=(A0-(90-HC0))/360*2*Math.PI*R;st.v=0;draw()}
+    if(st.kind==='hc'){st.theta=HC0;st.s=(A0-(st.seq==='gufoni'?GUF_A:90-HC0))/360*2*Math.PI*R;st.v=0;st.frozen=st.seq==='gufoni';draw()}
     $('stTitle').textContent=st.kind==='hc'?'BBQ-rull, '+(st.side>0?'høyre':'venstre')+' horisontale buegang':'Epleys manøver, '+(st.side>0?'høyre':'venstre')+' bakre buegang';
     $('liveTxt').textContent='Start filmen, så viser modellen hva som skjer med krystallene i hvert steg.'}
   function setKind(k){st.kind=k;LAB.forEach(function(l){if(l.id==='canal')l.el.textContent=k==='hc'?'Horisontal buegang':'Bakre buegang'})}
   setEar('bppv');
   epReset();
-  return {go:epGo,reset:epReset,side:function(sd){if(sd!==st.side)setSide(sd);epReset()},kind:function(k){if(k!==st.kind){setKind(k);epReset()}},eyeDir:function(d){st.eyeDir=d||0}};
+  return {go:epGo,reset:epReset,side:function(sd){if(sd!==st.side)setSide(sd);epReset()},kind:function(k,q){if(k!==st.kind||(q||'')!==(st.seq||'')){st.seq=q||'';setKind(k);epReset()}},eyeDir:function(d){st.eyeDir=d||0}};
 }

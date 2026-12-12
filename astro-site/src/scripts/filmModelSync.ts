@@ -71,11 +71,11 @@ if (document.getElementById("em-root")) {
     const wrap = video.closest<HTMLElement>(".vcover-wrap[data-model]");
     if (!wrap) return;
     const sd = Number(wrap.dataset.side) || 1;
-    const kd = wrap.dataset.model ?? "epley";
+    const kd = (wrap.dataset.model ?? "epley") + (wrap.dataset.seq ? `:${wrap.dataset.seq}` : "");
     if (wrap.classList.contains("is-playing")) placePip(wrap);
     if (sd !== side || kd !== kind) {
       if (pip?.parentElement !== wrap && !wrap.classList.contains("is-playing")) return; // en annen film på siden eier modellen nå
-      side = sd; kind = kd; current = -1; model.kind(kd); model.side(sd);
+      side = sd; kind = kd; current = -1; model.kind(kd.split(":")[0], wrap.dataset.seq); model.side(sd);
       const deg = document.querySelector<HTMLElement>(".em-deg");
       if (deg) deg.hidden = true;
       showPip(false);
@@ -94,7 +94,8 @@ if (document.getElementById("em-root")) {
     // Pila over øyet peker samme vei som hodet snus i filmen (Maries ønske):
     // steg 2 mot behandlet side, steg 3–4 mot motsatt side.
     // BBQ: først mot syk side, deretter alltid videre mot frisk side.
-    if (kd === "hc") model.eyeDir(n === 1 ? sd : n >= 2 ? -sd : 0);
+    if (kd === "hc:gufoni") model.eyeDir(n >= 1 ? -sd : 0); // Gufoni: alltid mot frisk side
+    else if (kd.startsWith("hc")) model.eyeDir(n === 1 ? sd : n >= 2 ? -sd : 0);
     else model.eyeDir(n === 1 ? sd : n === 2 || n === 3 ? -sd : 0);
     const moves = (wrap.dataset.moves ?? "").split(",").filter(Boolean).map(Number);
     if (n === current + 1 && n >= 1) model.go(n - 1, moves[n - 1]);
