@@ -1,5 +1,7 @@
 // @ts-nocheck
-// Krystallmodellen (bakre buegang, Epleys manøver) som kan styres fra en film.
+// Krystallmodellen som kan styres fra en film: bakre buegang (Epleys manøver,
+// kind 'epley') eller horisontal buegang (BBQ-rull, kind 'hc'). Begge bruker
+// samme tegning og fysikk: krystallene ruller mot det laveste punktet i ringen.
 // Skriptet er hentet fra /svimmelhet/krystallsyke/hva-skjer-i-oret/ (2026-12-10)
 // og jobber mot markupen i src/lib/earModelMarkup.ts (id-er prefikset «em-»).
 // Kall initEarModel() én gang når markupen finnes på siden.
@@ -28,7 +30,7 @@ export function initEarModel(){
   // ---- Tilstand ----
   // ear: 'bppv' eller 'normal'. loose: løse krystaller finnes. home: ført tilbake til utriculus.
   var st={side:1,eyePh:0,bCup:0,ear:'bppv',theta:0,s:S0,v:0,loose:true,home:false,entering:false,bRot:0,
-          tw:null,release:0,quiet:0,queue:[],mode:'dh',busy:false,started:false};
+          tw:null,release:0,quiet:0,queue:[],mode:'dh',busy:false,started:false,kind:'epley'};
   var G=450,F=7,LAT=350,EYE_LAG=700; // roligere krystaller enn på «Hva skjer i øret»; øynene reagerer litt etter at krystallene har begynt å rulle; // kortere forsinkelse enn på «Hva skjer i øret», så krystallene følger tyngdekraften mens filmen går
 
   function stepPhysics(dt){
@@ -63,7 +65,7 @@ export function initEarModel(){
     {t:'Utriculus',p:[-124,-56],o:22},
     {t:'Macula',p:[-140,30],o:26},
     {t:'Ampulle',p:[R*Math.cos(AMP*D),R*Math.sin(AMP*D)],o:40},
-    {t:'Bakre buegang',p:[R,0],o:30},
+    {t:'Bakre buegang',p:[R,0],o:30,id:'canal'},
     {t:'Felles skank',p:[-80,-158],o:18}
   ].map(function(l){l.el=mk('text',{},labels);l.el.textContent=l.t;return l});
   var cil=[];for(i=0;i<6;i++)cil.push(mk('line',{},$('cilia')));
@@ -97,6 +99,15 @@ export function initEarModel(){
     st.eyePh+=(1+1.8*mag)*(st.eyeDt||.016);var u=st.eyePh%1,sgn=I>0?1:-1;
     var w=u<.8?u/.8:1-(u-.8)/.2;                 // 0→1 langsomt, 1→0 raskt
     var dirS=st.eyeDir?-st.eyeDir:st.side*sgn; // eyeDir (fra filmen): pila peker samme vei som hodet snus, 1 = mot høyre i bildet
+    if(st.kind==='hc'){ // horisontal buegang: vannrett nystagmus, rykk samme vei som pila (hodet)
+      var dh=st.eyeDir||st.side,AH=8*mag,x=dh*(AH-2*AH*w);
+      iris2.setAttribute('transform','translate('+x.toFixed(1)+' 0)');
+      fastArrow.setAttribute('opacity',(u>=.8?1:.35)*Math.min(1,mag*1.6));
+      fastArrow.setAttribute('transform',dh>0?'rotate(90)':'rotate(-90)');
+      rotArrow.setAttribute('opacity',0);
+      eyeLab.textContent=dh>0?'Rykk mot høyre':'Rykk mot venstre';eyeLab2.textContent='';
+      return;
+    }
     var A=6*mag,T=30*mag,y=sgn*(-A+2*A*w),rot=dirS*(-T+2*T*w);
     iris2.setAttribute('transform','translate(0 '+y.toFixed(1)+') rotate('+rot.toFixed(1)+')');
     fastArrow.setAttribute('opacity',(u>=.8?1:.35)*Math.min(1,mag*1.6));
@@ -127,7 +138,7 @@ export function initEarModel(){
     // Øynene: nystagmus starter litt etter at krystallene har begynt å rulle.
     var tnow=performance.now();if(roll){if(!st.eyeT0)st.eyeT0=tnow}else st.eyeT0=0;
     var eyeRoll=roll&&tnow-st.eyeT0>EYE_LAG;
-    drawEye(eyeRoll?Math.min(1,Math.abs(st.v)/55)*(st.v<0?-.6:1):cupN?st.bCup:0);
+    drawEye(eyeRoll?Math.min(1,Math.abs(st.v)/55)*(st.kind==='hc'?(st.v<0?1:.6):(st.v<0?-.6:1)):cupN?st.bCup:0);
     var b=roll?Math.max(-1,Math.min(1,st.v/45)):st.ear==='cupu'?Math.min(1,st.bCup+st.bRot*.3):st.bRot;
     drawCupDots(b);
     cupulaPath(b);
@@ -160,7 +171,7 @@ export function initEarModel(){
   }
 
   // ---- Bevegelser ----
-  function rotate(to,label){$('headLab').textContent=label;st.tw={from:st.theta,to:to,t0:performance.now(),dur:reduce?0:1100};kick()}
+  function rotate(to,label,dur){$('headLab').textContent=label;st.tw={from:st.theta,to:to,t0:performance.now(),dur:reduce?0:(dur||1100)};kick()}
   var raf=0,last=0;
   function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
   function loop(now){
@@ -224,18 +235,26 @@ export function initEarModel(){
   $('bRight').addEventListener('click',function(){setSide(1)});
   $('bLeft').addEventListener('click',function(){setSide(-1)});
   // Styring fra filmen: steg i Epleys manøver (0–3), start på nytt og side.
-  function epGo(i){
+  // BBQ-rull (horisontal buegang): ryggliggende med nesa opp tilsvarer θ=70, så
+  // krystallene ligger midt i buen. Hodet mot syk side (θ −20) sender dem mot
+  // ampullen (kraftig nystagmus); deretter 90° om gangen mot frisk side til de
+  // går ut av buegangen og tilbake i utriculus.
+  var HC0=70,HC_SEQ=[[-20,'Hodet mot syk side'],[70,'Hodet rett opp'],[160,'Hodet mot frisk side'],[250,'På magen'],[340,'På siden']];
+  function epGo(i,dur){
     var A=st.side>0?'høyre':'venstre',B=st.side>0?'venstre':'høyre';
-    var seq=[[120,'Hodet bakover, mot '+A],[210,'Hodet vridd mot '+B],[300,B.charAt(0).toUpperCase()+B.slice(1)+' side, nesa ned'],[360,'Sitter']];
+    var seq=st.kind==='hc'?HC_SEQ:[[120,'Hodet bakover, mot '+A],[210,'Hodet vridd mot '+B],[300,B.charAt(0).toUpperCase()+B.slice(1)+' side, nesa ned'],[360,'Sitter']];
+    if(!seq[i])return;
     if(st.mode!=='ep')setMode('ep');
     st.started=true;st.busy=true;st.queue=[];
-    upTo(i+1);rotate(seq[i][0],seq[i][1]);
-    if(i===3)st.queue=[function(){st.theta=0;st.busy=false;draw();$('stTitle').textContent='Krystallene er ført tilbake til utriculus'}];
+    upTo(i+1);rotate(seq[i][0],seq[i][1],dur?dur*1000:0);
+    if(st.kind!=='hc'&&i===3)st.queue=[function(){st.theta=0;st.busy=false;draw();$('stTitle').textContent='Krystallene er ført tilbake til utriculus'}];
   }
   function epReset(){st.queue=[];st.busy=false;setEar(st.ear);
-    $('stTitle').textContent='Epleys manøver, '+(st.side>0?'høyre':'venstre')+' bakre buegang';
+    if(st.kind==='hc'){st.theta=HC0;st.s=(A0-(90-HC0))/360*2*Math.PI*R;st.v=0;draw()}
+    $('stTitle').textContent=st.kind==='hc'?'BBQ-rull, '+(st.side>0?'høyre':'venstre')+' horisontale buegang':'Epleys manøver, '+(st.side>0?'høyre':'venstre')+' bakre buegang';
     $('liveTxt').textContent='Start filmen, så viser modellen hva som skjer med krystallene i hvert steg.'}
+  function setKind(k){st.kind=k;LAB.forEach(function(l){if(l.id==='canal')l.el.textContent=k==='hc'?'Horisontal buegang':'Bakre buegang'})}
   setEar('bppv');
   epReset();
-  return {go:epGo,reset:epReset,side:function(sd){if(sd!==st.side)setSide(sd);epReset()},eyeDir:function(d){st.eyeDir=d||0}};
+  return {go:epGo,reset:epReset,side:function(sd){if(sd!==st.side)setSide(sd);epReset()},kind:function(k){if(k!==st.kind){setKind(k);epReset()}},eyeDir:function(d){st.eyeDir=d||0}};
 }

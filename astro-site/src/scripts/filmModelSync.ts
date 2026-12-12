@@ -1,4 +1,6 @@
-// Lar krystallmodellen ved siden av Epley-filmen følge filmen.
+// Lar krystallmodellen følge filmen: Epley (bakre buegang) og BBQ-rull
+// (horisontal buegang). Det finnes én modell per side; den flyttes inn i den
+// filmen som spilles, og bytter type og side etter filmens data-attributter.
 // Filmrammen (.vcover-wrap) har data-cues (når hvert steg starter), data-side
 // og data-model="epley" — se src/lib/videoGuides.ts. Filmsteg 1 (snu hodet)
 // er sittende; steg 2–5 tilsvarer modellens fire steg i Epleys manøver.
@@ -50,13 +52,14 @@ if (document.getElementById("em-root")) {
   const showPip = (on: boolean) => pip?.classList.toggle("on", on);
   // Modellen legges inni selve filmrammen, så den aldri stikker utenfor kantene.
   // Når filmen byttes (høyre/venstre), flyttes den samme modellen inn i den nye rammen.
-  const placePip = () => {
-    const wrap = document.querySelector<HTMLElement>(".vcover-wrap[data-model='epley']");
+  const placePip = (wrap?: HTMLElement | null) => {
+    wrap = wrap ?? document.querySelector<HTMLElement>(".vcover-wrap[data-model]");
     if (pip && wrap && pip.parentElement !== wrap) wrap.insertBefore(pip, wrap.querySelector(".vcover"));
   };
   placePip();
   let current = -1;
   let side = 0;
+  let kind = "";
 
   const stepAt = (cues: number[], t: number) => {
     let n = 0;
@@ -65,11 +68,14 @@ if (document.getElementById("em-root")) {
   };
 
   const sync = (video: HTMLVideoElement) => {
-    const wrap = video.closest<HTMLElement>(".vcover-wrap[data-model='epley']");
+    const wrap = video.closest<HTMLElement>(".vcover-wrap[data-model]");
     if (!wrap) return;
     const sd = Number(wrap.dataset.side) || 1;
-    if (sd !== side) {
-      side = sd; current = -1; model.side(sd);
+    const kd = wrap.dataset.model ?? "epley";
+    if (wrap.classList.contains("is-playing")) placePip(wrap);
+    if (sd !== side || kd !== kind) {
+      if (pip?.parentElement !== wrap && !wrap.classList.contains("is-playing")) return; // en annen film på siden eier modellen nå
+      side = sd; kind = kd; current = -1; model.kind(kd); model.side(sd);
       const deg = document.querySelector<HTMLElement>(".em-deg");
       if (deg) deg.hidden = true;
       showPip(false);
@@ -77,8 +83,9 @@ if (document.getElementById("em-root")) {
     if (!wrap.classList.contains("is-playing")) { showPip(false); return; } // forsidebildet styrer ikke modellen
     const cues = (wrap.dataset.cues ?? "").split(",").map(Number);
     const n = stepAt(cues, video.currentTime);
-    // Modellen vises i filmen mens man ligger (steg 2–4), ikke når man sitter.
-    showPip(n >= 1 && n <= 3);
+    // Modellen vises i filmen mens man ligger, ikke når man sitter
+    // (første og siste steg er sittende/start).
+    showPip(n >= 1 && n <= cues.length - 2);
     if (n === current) return;
     // Vinkelen for steget vises også ved modellen.
     const deg = document.querySelector<HTMLElement>(".em-deg");
@@ -86,9 +93,12 @@ if (document.getElementById("em-root")) {
     if (deg) { deg.textContent = text; deg.hidden = !text; }
     // Pila over øyet peker samme vei som hodet snus i filmen (Maries ønske):
     // steg 2 mot behandlet side, steg 3–4 mot motsatt side.
-    model.eyeDir(n === 1 ? sd : n === 2 || n === 3 ? -sd : 0);
-    if (n === current + 1 && n >= 1) model.go(n - 1);
-    else { model.reset(); if (n >= 1) model.go(n - 1); }
+    // BBQ: først mot syk side, deretter alltid videre mot frisk side.
+    if (kd === "hc") model.eyeDir(n === 1 ? sd : n >= 2 ? -sd : 0);
+    else model.eyeDir(n === 1 ? sd : n === 2 || n === 3 ? -sd : 0);
+    const moves = (wrap.dataset.moves ?? "").split(",").filter(Boolean).map(Number);
+    if (n === current + 1 && n >= 1) model.go(n - 1, moves[n - 1]);
+    else { model.reset(); if (n >= 1) model.go(n - 1, moves[n - 1]); }
     current = n;
   };
 
@@ -99,9 +109,12 @@ if (document.getElementById("em-root")) {
   });
   // Ny film (bytte høyre/venstre) skal starte modellen på nytt med riktig side.
   const media = document.querySelectorAll(".film-stack .exv-media, .film-stack .media-main");
-  const mo = new MutationObserver(() => {
-    placePip();
-    const v = document.querySelector<HTMLVideoElement>(".vcover-wrap[data-model='epley'] video");
+  const mo = new MutationObserver((records) => {
+    // Filmen ble byttet: legg modellen inn i den nye rammen hvis den forsvant med den gamle.
+    records.forEach((r) => {
+      if (pip && !pip.isConnected) placePip((r.target as HTMLElement).querySelector<HTMLElement>(".vcover-wrap[data-model]"));
+    });
+    const v = document.querySelector<HTMLVideoElement>(".vcover-wrap.is-playing[data-model] video");
     if (v) sync(v);
   });
   media.forEach((m) => mo.observe(m, { childList: true }));

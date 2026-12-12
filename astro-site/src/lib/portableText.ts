@@ -131,6 +131,8 @@ function exerciseName(title?: string): string {
 // håndteres av et lite skript i blogg/[slug]/index.astro.
 // Settes per blocksToHtml-kall, så modellen bare tas med i første Epley-boks.
 let earModelUsed = false;
+// Forklaringen under filmer med krystallmodell (godkjent av Marie 2026-12-12).
+export const MODEL_INTRO = "Øverst ser du krystallene rulle ut av buegangen og tilbake på plass. Øyet viser rykningene du kan merke underveis. De er et tegn på at krystallene beveger seg.";
 
 function renderExerciseVideo(block: PortableBlock): string {
   const list = (block.exercises ?? []).filter((ex) => ex && ex.slug);
@@ -156,11 +158,15 @@ function renderExerciseVideo(block: PortableBlock): string {
       return `<a href="/ovelsesbibliotek/${escapeHtml(ex.groupSlug ?? "")}/${escapeHtml(ex.slug ?? "")}/" class="exv-link" data-side="${escapeHtml(ex.side ?? "")}"${hidden}>${label}</a>`;
     })
     .join("");
-  // Krystallmodellen ved siden av filmen (bare Epley, og bare én gang per side).
-  const withModel = !earModelUsed && list.some((ex) => hasEarModel(ex.slug));
+  // Krystallmodellen i filmen (Epley og BBQ-rull). Selve modellen (markupen)
+  // finnes bare én gang per side; senere filmer med modell får samme oppsett,
+  // og skriptet flytter modellen inn i den filmen som spilles.
+  const hasModel = list.some((ex) => hasEarModel(ex.slug));
+  const withModel = hasModel && !earModelUsed;
   if (withModel) earModelUsed = true;
-  const mediaBlock = withModel
-    ? `<div class="exv-duo"><div class="film-stack"><div class="exv-media">${media}</div><div class="em-pip em" aria-hidden="true"><p class="em-pip-h">Hva skjer i øret</p><p class="em-pip-g"><span aria-hidden="true">↓</span> Tyngdekraft</p></div></div><div class="exv-model"><p class="exv-model-intro">Øverst ser du krystallene rulle ut av buegangen og tilbake på plass. Øyet viser rykningene du kan merke underveis. De er et tegn på at krystallene beveger seg.</p>${EAR_MODEL_HTML}</div></div>`
+  const intro = `<p class="exv-model-intro">${MODEL_INTRO}</p>`;
+  const mediaBlock = hasModel
+    ? `<div class="exv-duo"><div class="film-stack"><div class="exv-media">${media}</div>${withModel ? `<div class="em-pip em" aria-hidden="true"><p class="em-pip-h">Hva skjer i øret</p><p class="em-pip-g"><span aria-hidden="true">↓</span> Tyngdekraft</p></div>` : ""}</div><div class="exv-model">${intro}${withModel ? EAR_MODEL_HTML : ""}</div></div>`
     : `<div class="exv-media">${media}</div>`;
   return `<figure class="exercise-video" aria-label="Film: ${escapeHtml(name)}">${head}${buttons}${mediaBlock}<div class="exv-links">${links}</div></figure>`;
 }
