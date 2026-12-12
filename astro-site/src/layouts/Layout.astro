@@ -114,6 +114,7 @@ const ogImage = new URL(image ?? DEFAULT_OG_IMAGE, Astro.site).href;
       g.classList.toggle("on", on);
       if (!on) return;
       const cx = Number(g.dataset.cx), cy = Number(g.dataset.cy), ref = Number(g.dataset.ref), start = Number(g.dataset.start);
+      const L = Number(g.dataset.len) || 270, AR = Number(g.dataset.ar) || 150, abs = g.dataset.abs === "1";
       const keys = (g.dataset.keys ?? "").split(",").map((k) => k.split(":").map(Number));
       let a = keys[0][1];
       for (let i = 0; i < keys.length - 1; i++) {
@@ -121,17 +122,22 @@ const ogImage = new URL(image ?? DEFAULT_OG_IMAGE, Astro.site).href;
         if (t >= t1) a = a1;
         else if (t >= t0) { a = a0 + (a1 - a0) * ease((t - t0) / (t1 - t0)); break; }
       }
-      const [px, py] = P(cx, cy, 270, a);
+      const [px, py] = P(cx, cy, L, a);
       g.querySelector(".vg-pointer")?.setAttribute("d", `M${cx} ${cy} L${px.toFixed(1)} ${py.toFixed(1)}`);
-      g.querySelector(".vg-main")?.setAttribute("d", arcD(cx, cy, 150, start, a));
+      g.querySelector(".vg-main")?.setAttribute("d", arcD(cx, cy, AR, start, a));
+      const turned = Math.abs(a - start);
+      const lab = g.querySelector<SVGGElement>(".vg-tlab");
+      const txt = lab?.querySelector("text");
+      if (abs) {
+        // BBQ-rull: tallet står fast over streken og viser alltid hvor mye hodet er dreid.
+        if (lab && txt) { lab.style.opacity = turned < 20 ? "0" : "1"; txt.textContent = `${Math.round(turned / 5) * 5}°`; }
+        return;
+      }
       // Før hodet snus videre: stiplet linje rett frem, pil på 45° og «45°».
       // Når hodet snus: pilen etterlater en hel strek der den sto (45°), og buen
       // mellom de to strekene vokser sammenhengende til 90° og videre til 135°.
-      const turned = Math.abs(a - start);
       const moved = turned > 1;
       g.classList.toggle("first", !moved);
-      const lab = g.querySelector<SVGGElement>(".vg-tlab");
-      const txt = lab?.querySelector("text");
       if (lab && txt) {
         lab.style.opacity = moved && turned < 45 ? "0" : "1";
         const mid = moved ? (start + a) / 2 : (ref + start) / 2;

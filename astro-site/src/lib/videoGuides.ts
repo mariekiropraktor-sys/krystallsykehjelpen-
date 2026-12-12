@@ -35,13 +35,19 @@ interface Track {
   start: number; // der buen og den faste streken starter
   keys: [number, number][]; // [sekund i filmen, pilens vinkel]
   from: number; to: number; // når måleren vises
+  len?: number; // lengden på strekene (piksler), standard 270
+  ar?: number; // buens radius, standard 150
+  abs?: boolean; // tallet viser alltid vinkelen fra streken (BBQ-rull), uten «45°»-startbildet
 }
 
 interface VideoGuide {
   steps: GuideStep[];
   track?: Track;
   duration: number;
-  model?: "epley"; // krystallmodellen ved siden av filmen følger stegene
+  // Krystallmodellen i filmen følger stegene: "epley" = bakre buegang,
+  // "hc" = horisontal buegang (BBQ-rull).
+  model?: "epley" | "hc";
+  moves?: number[]; // hvor lenge hver bevegelse i modellen varer (sekunder), steg 1, 2, …
   side?: 1 | -1; // 1 = høyre, -1 = venstre (for modellen)
 }
 
@@ -76,6 +82,44 @@ const GUIDES: Record<string, VideoGuide> = {
     ],
     track: { cx: 248, cy: 980, ref: 13, start: 13, from: 4.5, to: 30.5,
       keys: [[4.5, -32], [11.8, -32], [14.3, 58], [19.5, 58], [23, 148]] },
+  },
+  // BBQ-rull: steg 0 = før start, 1–5 = de fem stillingene, 6 = sitt opp.
+  // Tidspunktene er når bevegelsen starter i filmen (målt 2026-12-12).
+  // Måleren: hel strek = nesa rett opp, pilen = der nesa peker (hodet sett
+  // ovenfra), tallet = hvor mye hodet er dreid fra rett opp.
+  "barbecue-rull-hoyre": {
+    duration: 42.9,
+    model: "hc",
+    side: 1,
+    moves: [1.5, 2.8, 2.5, 7.9, 5.2],
+    steps: [
+      { t: 0 },
+      { t: 0.3, deg: "Hodet 90° mot høyre" },
+      { t: 6.7, deg: "Hodet rett opp" },
+      { t: 13.9, deg: "90° mot venstre" },
+      { t: 19.2, deg: "Rull over på magen" },
+      { t: 31.3, deg: "Rull over på høyre side" },
+      { t: 38.6, deg: "Sitt rolig opp" },
+    ],
+    track: { cx: 360, cy: 940, ref: 0, start: 0, from: 0.8, to: 38.6, len: 150, ar: 105, abs: true,
+      keys: [[0.8, 90], [6.7, 90], [9.5, 0], [13.9, 0], [16.4, -90], [19.2, -90], [27.1, -180], [31.3, -180], [36.5, -270]] },
+  },
+  "barbecue-rull-venstre": {
+    duration: 46.8,
+    model: "hc",
+    side: -1,
+    moves: [3.0, 3.8, 2.5, 10.6, 5.1],
+    steps: [
+      { t: 0 },
+      { t: 1.5, deg: "Hodet 90° mot venstre" },
+      { t: 8.4, deg: "Hodet rett opp" },
+      { t: 13.3, deg: "90° mot høyre" },
+      { t: 20.4, deg: "Rull over på magen" },
+      { t: 34.0, deg: "Rull over på venstre side" },
+      { t: 43.3, deg: "Sitt rolig opp" },
+    ],
+    track: { cx: 360, cy: 940, ref: 0, start: 0, from: 4.5, to: 43.3, len: 150, ar: 105, abs: true,
+      keys: [[4.5, -90], [8.4, -90], [12.2, 0], [13.3, 0], [15.8, 90], [20.4, 90], [31, 180], [34, 180], [39.1, 270]] },
   },
 };
 
@@ -188,18 +232,24 @@ export function videoGuideSvg(slug?: string | null): string {
 // bue og tall etter filmens tid; arc()/pt() finnes i samme form der.
 function trackSvg(tr: Track): string {
   const { cx, cy, ref, start } = tr;
-  const [rx, ry] = pt(cx, cy, 270, ref);
-  const [px, py] = pt(cx, cy, 270, start);
-  const [lx, ly] = pt(cx, cy, 215, (ref + start) / 2);
+  const L = tr.len ?? 270, AR = tr.ar ?? 150;
+  const a0 = tr.keys[0][1];
+  const [rx, ry] = pt(cx, cy, L, ref);
+  const [px, py] = pt(cx, cy, L, start);
+  const [qx, qy] = pt(cx, cy, L, tr.abs ? a0 : start);
+  const lr = L - (270 - 215) * (L / 270);
+  // BBQ: tallet står fast over enden av den hele streken (buen går aldri der).
+  const [lx, ly] = tr.abs ? pt(cx, cy, L + 52, ref) : pt(cx, cy, lr, (ref + start) / 2);
   const keys = tr.keys.map(([t, a]) => `${t}:${a}`).join(",");
-  return `<g class="vg-track" data-from="${tr.from}" data-to="${tr.to}" data-cx="${cx}" data-cy="${cy}" data-ref="${ref}" data-start="${start}" data-keys="${keys}">`
+  const first = tr.abs ? `${Math.abs(a0 - start)}°` : "45°";
+  return `<g class="vg-track${tr.abs ? " vg-abs" : ""}" data-from="${tr.from}" data-to="${tr.to}" data-cx="${cx}" data-cy="${cy}" data-ref="${ref}" data-start="${start}" data-len="${L}" data-ar="${AR}"${tr.abs ? ' data-abs="1"' : ""} data-keys="${keys}">`
     + `<path class="vg-ln vg-ref" d="M${cx} ${cy} L${f(rx)} ${f(ry)}"/>`
-    + `<path class="vg-arc vg-first" d="${arc(cx, cy, 150, ref, start)}"/>`
+    + `<path class="vg-arc vg-first" d="${tr.abs ? "" : arc(cx, cy, AR, ref, start)}"/>`
     + `<path class="vg-ln vg-origin" d="M${cx} ${cy} L${f(px)} ${f(py)}"/>`
-    + `<path class="vg-arc vg-main" d=""/>`
-    + `<path class="vg-ln vg-pointer" d="M${cx} ${cy} L${f(px)} ${f(py)}"/>`
+    + `<path class="vg-arc vg-main" d="${tr.abs ? arc(cx, cy, AR, start, a0) : ""}"/>`
+    + `<path class="vg-ln vg-pointer" d="M${cx} ${cy} L${f(qx)} ${f(qy)}"/>`
     + `<circle class="vg-dot" cx="${cx}" cy="${cy}" r="7"/>`
-    + `<g class="vg-lab vg-tlab" transform="translate(${f(lx)} ${f(ly)})"><rect x="-60" y="-29" width="120" height="58" rx="29"/><text text-anchor="middle" y="12">45°</text></g>`
+    + `<g class="vg-lab vg-tlab" transform="translate(${f(lx)} ${f(ly)})"><rect x="-60" y="-29" width="120" height="58" rx="29"/><text text-anchor="middle" y="12">${first}</text></g>`
     + `</g>`;
 }
 
@@ -208,9 +258,9 @@ function trackSvg(tr: Track): string {
 export function videoGuideAttrs(slug?: string | null): string {
   const g = slug ? GUIDES[slug] : undefined;
   if (!g?.model) return "";
-  return ` data-model="${g.model}" data-side="${g.side ?? 1}" data-cues="${g.steps.map((st) => st.t).join(",")}" data-degs="${g.steps.map((st) => st.deg ?? "").join("|")}"`;
+  return ` data-model="${g.model}" data-side="${g.side ?? 1}" data-cues="${g.steps.map((st) => st.t).join(",")}" data-degs="${g.steps.map((st) => st.deg ?? "").join("|")}"${g.moves ? ` data-moves="${g.moves.join(",")}"` : ""}`;
 }
 
 export function hasEarModel(slug?: string | null): boolean {
-  return Boolean(slug && GUIDES[slug]?.model === "epley");
+  return Boolean(slug && GUIDES[slug]?.model);
 }
