@@ -247,6 +247,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
    Stegnavnet står allerede i filmen, og tittelen står over filmen. */
 .exv-model .em .livelab { display: none; }
 .exv-model .em #em-liveTxt b { display: none; }
+/* Tekstboksen som følger animasjonen er skjult – kort forklaring over holder */
+.exv-model .em .live { display: none; }
 .exv-model .em .live { margin-top: 0; }
 /* Modellkortet skal ligge innenfor filmen, ikke stikke utenfor */
 .film-stack .exv-media, .film-stack .media-main,
