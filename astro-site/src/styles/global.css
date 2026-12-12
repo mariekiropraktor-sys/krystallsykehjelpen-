@@ -148,6 +148,26 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .vcover:hover .vcover-play, .vcover:focus-visible .vcover-play { transform: scale(1.08); }
 .vcover:focus-visible { outline: 3px solid var(--turquoise); outline-offset: -3px; }
 .vcover-wrap.is-playing .vcover { opacity: 0; pointer-events: none; }
+/* Egne filmknapper (Layout.astro): ingen grå hinne over filmen som iPhone sine. */
+.vctl { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 6; display: flex; align-items: center; gap: 10px;
+  padding: 6px 12px 6px 6px; border-radius: 999px; background: rgba(22, 56, 117, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: #fff; opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; }
+.vcover-wrap.vctl-on .vctl, .vcover-wrap.vctl-paused .vctl { opacity: 1; transform: none; pointer-events: auto; }
+.vctl-btn { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; padding: 0; }
+.vctl-play { background: rgba(255, 255, 255, 0.16); }
+.vctl-btn svg { width: 20px; height: 20px; }
+.vctl-btn:focus-visible, .vctl-track:focus-visible, .vctl-big:focus-visible { outline: 2px solid var(--turquoise); outline-offset: 2px; }
+.vctl-track { position: relative; flex: 1; height: 24px; cursor: pointer; touch-action: none; }
+.vctl-track::before, .vctl-fill { content: ""; position: absolute; left: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; }
+.vctl-track::before { right: 0; background: rgba(255, 255, 255, 0.3); }
+.vctl-fill { width: 0; background: var(--turquoise); }
+.vctl-fill::after { content: ""; position: absolute; right: -6px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+.vctl-time { flex: none; font-size: 0.78rem; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 2.6em; text-align: right; }
+.vctl-big { position: absolute; left: 50%; top: 50%; z-index: 6; width: 76px; height: 76px; margin: -38px 0 0 -38px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: rgba(22, 56, 117, 0.78); color: #fff; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+.vctl-big svg { width: 34px; height: 34px; margin-left: 4px; }
+.vcover-wrap.vctl-paused .vctl-big { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .vctl, .vctl-big { transition: none; } }
 @keyframes vcover-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .vcover-ring { animation: none; } .vcover, .vcover-play { transition: none; } }
 
