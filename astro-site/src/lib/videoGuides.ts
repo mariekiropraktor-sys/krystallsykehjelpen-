@@ -15,7 +15,7 @@ type Overlay =
   | { kind: "ring"; cx: number; cy: number; rx: number; ry: number; turn: number; label: string; note?: string }
   // Liggende: stiplet referanselinje (ref) og hel linje (ang), bue og vinkeltall.
   // from: hvis satt, sveiper linjen fra denne vinkelen (viser en dreining).
-  | { kind: "angle"; cx: number; cy: number; ref: number; ang: number; from?: number; arcFrom?: number; label: string; prevLabel?: string; note?: string }
+  | { kind: "angle"; cx: number; cy: number; ref: number; ang: number; from?: number; arcFrom?: number; label: string; prevLabel?: string; note?: string; len?: number }
   // Skive som bygger videre på en tidligere dreining: svak bue for det som
   // allerede er gjort (from → mid) og tydelig bue for det nye (mid → to).
   | { kind: "dial"; cx: number; cy: number; r: number; from: number; mid: number; to: number; prevLabel: string; label: string; note?: string };
@@ -38,6 +38,7 @@ interface Track {
   len?: number; // lengden på strekene (piksler), standard 270
   ar?: number; // buens radius, standard 150
   abs?: boolean; // tallet viser alltid vinkelen fra streken (BBQ-rull), uten «45°»-startbildet
+  lab?: number; // retning (grader) der tallet står fast, standard = streken (ref)
 }
 
 interface VideoGuide {
@@ -47,6 +48,7 @@ interface VideoGuide {
   // Krystallmodellen i filmen følger stegene: "epley" = bakre buegang,
   // "hc" = horisontal buegang (BBQ-rull).
   model?: "epley" | "hc";
+  seq?: "gufoni"; // annen rekkefølge av stillinger i modellen enn BBQ-rull
   moves?: number[]; // hvor lenge hver bevegelse i modellen varer (sekunder), steg 1, 2, …
   side?: 1 | -1; // 1 = høyre, -1 = venstre (for modellen)
 }
@@ -121,6 +123,52 @@ const GUIDES: Record<string, VideoGuide> = {
     track: { cx: 360, cy: 940, ref: 0, start: 0, from: 4.5, to: 43.3, len: 150, ar: 105, abs: true,
       keys: [[4.5, -90], [8.4, -90], [12.2, 0], [13.3, 0], [15.8, 90], [20.4, 90], [31, 180], [34, 180], [39.1, 270]] },
   },
+  // Gufoni (horisontal buegang): sitt → legg deg raskt på frisk side → nesa 45°
+  // mot gulvet → sitt opp. Måleren bruker samme tenkning som BBQ-rull (hodet sett
+  // fra issen): hel strek = nesa rett fram når du ligger på siden, pila = nesa
+  // 45° ned mot gulvet. Målt fra filmene 2026-12-12.
+  "gufoni-hoyre": {
+    duration: 20.1,
+    model: "hc",
+    seq: "gufoni",
+    side: 1,
+    moves: [2.2, 1.5],
+    steps: [
+      { t: 0 },
+      { t: 2.4, deg: "Ligg på venstre side" },
+      { t: 8.3, deg: "Nesa 45° mot gulvet" },
+      { t: 15.6, deg: "Sitt rolig opp" },
+    ],
+    track: { cx: 612, cy: 612, ref: -90, start: -90, from: 4.6, to: 15.6, len: 150, ar: 105, abs: true, lab: 180,
+      keys: [[4.6, -90], [8.3, -90], [9.8, -135]] },
+  },
+  "gufoni-venstre": {
+    duration: 20.1,
+    model: "hc",
+    seq: "gufoni",
+    side: -1,
+    moves: [2.2, 1.5],
+    steps: [
+      { t: 0 },
+      { t: 2.4, deg: "Ligg på høyre side" },
+      { t: 8.3, deg: "Nesa 45° mot gulvet" },
+      { t: 15.6, deg: "Sitt rolig opp" },
+    ],
+    track: { cx: 96, cy: 612, ref: 90, start: 90, from: 4.6, to: 15.6, len: 150, ar: 105, abs: true, lab: 180,
+      keys: [[4.6, 90], [8.3, 90], [9.8, 135]] },
+  },
+  // Brandt-Daroff: bare vinkelen (nesa 45° opp når du ligger på siden). Ingen
+  // krystallmodell: øvelsen gjøres til begge sider og er ikke knyttet til ett øre.
+  "brandt-daroff": {
+    duration: 27.0,
+    steps: [
+      { t: 0 },
+      { t: 3.0, overlay: { kind: "angle", cx: 565, cy: 470, ref: -90, ang: -45, label: "45°", len: 170 } },
+      { t: 9.8 },
+      { t: 16.6, overlay: { kind: "angle", cx: 375, cy: 555, ref: 90, ang: 45, label: "45°", len: 170 } },
+      { t: 22.6 },
+    ],
+  },
 };
 
 // Hvor lenge etter at steget starter linjene kommer (selve bevegelsen skjer først).
@@ -179,12 +227,12 @@ function overlaySvg(o: Overlay): string {
       + label(o.cx + (o.turn > 0 ? 1 : -1) * (o.rx + 50), o.cy - o.ry - 10, o.label)
       + (o.note ? note(o.note) : "");
   }
-  const L = 270;
+  const L = o.len ?? 270;
   const [rx, ry] = pt(o.cx, o.cy, L, o.ref);
   const [ax, ay] = pt(o.cx, o.cy, L, o.ang);
   const start = o.arcFrom ?? o.from ?? o.ref;
   const mid = (start + o.ang) / 2;
-  const [lx, ly] = pt(o.cx, o.cy, 215, mid);
+  const [lx, ly] = pt(o.cx, o.cy, o.len ? L + 50 : 215, mid);
   let s = `<path class="vg-ln vg-ref" d="M${o.cx} ${o.cy} L${f(rx)} ${f(ry)}"/>`;
   if (o.from !== undefined) {
     const [gx, gy] = pt(o.cx, o.cy, L, o.from);
@@ -193,7 +241,7 @@ function overlaySvg(o: Overlay): string {
   } else {
     s += `<path class="vg-ln vg-draw" d="M${o.cx} ${o.cy} L${f(ax)} ${f(ay)}"/>`;
   }
-  const AR = 150;
+  const AR = o.len ? Math.round(L * 0.62) : 150;
   if (o.from !== undefined) {
     // Buen vokser i takt med pilen: fra det som allerede er gjort (start → from) til ny vinkel.
     const total = (Math.abs(o.ang - start) * Math.PI * AR) / 180;
@@ -239,7 +287,7 @@ function trackSvg(tr: Track): string {
   const [qx, qy] = pt(cx, cy, L, tr.abs ? a0 : start);
   const lr = L - (270 - 215) * (L / 270);
   // BBQ: tallet står fast over enden av den hele streken (buen går aldri der).
-  const [lx, ly] = tr.abs ? pt(cx, cy, L + 52, ref) : pt(cx, cy, lr, (ref + start) / 2);
+  const [lx, ly] = tr.abs ? pt(cx, cy, L + 52, tr.lab ?? ref) : pt(cx, cy, lr, (ref + start) / 2);
   const keys = tr.keys.map(([t, a]) => `${t}:${a}`).join(",");
   const first = tr.abs ? `${Math.abs(a0 - start)}°` : "45°";
   return `<g class="vg-track${tr.abs ? " vg-abs" : ""}" data-from="${tr.from}" data-to="${tr.to}" data-cx="${cx}" data-cy="${cy}" data-ref="${ref}" data-start="${start}" data-len="${L}" data-ar="${AR}"${tr.abs ? ' data-abs="1"' : ""} data-keys="${keys}">`
@@ -258,7 +306,7 @@ function trackSvg(tr: Track): string {
 export function videoGuideAttrs(slug?: string | null): string {
   const g = slug ? GUIDES[slug] : undefined;
   if (!g?.model) return "";
-  return ` data-model="${g.model}" data-side="${g.side ?? 1}" data-cues="${g.steps.map((st) => st.t).join(",")}" data-degs="${g.steps.map((st) => st.deg ?? "").join("|")}"${g.moves ? ` data-moves="${g.moves.join(",")}"` : ""}`;
+  return ` data-model="${g.model}" data-side="${g.side ?? 1}" data-cues="${g.steps.map((st) => st.t).join(",")}" data-degs="${g.steps.map((st) => st.deg ?? "").join("|")}"${g.moves ? ` data-moves="${g.moves.join(",")}"` : ""}${g.seq ? ` data-seq="${g.seq}"` : ""}`;
 }
 
 export function hasEarModel(slug?: string | null): boolean {
