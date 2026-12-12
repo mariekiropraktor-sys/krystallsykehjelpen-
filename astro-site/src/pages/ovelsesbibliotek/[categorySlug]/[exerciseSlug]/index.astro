@@ -98,7 +98,7 @@ const coverHtml = mediaUrl && isVideo
   : "";
 // Epley: krystallmodellen ved siden av filmen, som følger filmens steg.
 const mediaHtml = coverHtml && hasEarModel(exerciseSlug)
-  ? `<div class="media-duo"><div class="film-stack"><div class="media-main">${coverHtml}</div><div class="em-pip em" aria-hidden="true"><p class="em-pip-h">Hva skjer i øret</p><p class="em-pip-g"><span aria-hidden="true">↓</span> Tyngdekraft</p></div></div><div class="exv-model"><p class="exv-model-intro">Øverst i filmen ser du hvordan krystallene (de små kulene) ruller ut av buegangen mens du snur hodet. Øyet viser rykningene du kan merke underveis.</p>${EAR_MODEL_HTML}</div></div>`
+  ? `<div class="media-duo"><div class="film-stack"><div class="media-main">${coverHtml}</div><div class="em-pip em" aria-hidden="true"><p class="em-pip-h">Hva skjer i øret</p><p class="em-pip-g"><span aria-hidden="true">↓</span> Tyngdekraft</p></div></div><div class="exv-model"><p class="exv-model-intro">Øverst ser du krystallene rulle ut av buegangen og tilbake på plass. Øyet viser rykningene du kan merke underveis. De er et tegn på at krystallene beveger seg.</p>${EAR_MODEL_HTML}</div></div>`
   : coverHtml;
 ---
 
