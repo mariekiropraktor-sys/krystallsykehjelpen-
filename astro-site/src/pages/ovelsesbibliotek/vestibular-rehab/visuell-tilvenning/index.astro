@@ -88,7 +88,7 @@ const pageLd = {
 
 <Layout
   title="Visuell tilvenning: øvelse mot svimmelhet fra synsinntrykk | Krystallsykehjelpen"
-  description="Blir du svimmel i butikken, i trafikken eller av skjermer? Tren hjernen til å tåle travle synsinntrykk med striper og prikker i bevegelse. Du velger fart, mønster og tid selv."
+  description="Blir du svimmel i butikken, i trafikken eller av skjermer? Tren hjernen til å tåle travle synsinntrykk med striper og prikker i bevegelse. Still inn fart, mønster og tid selv, eller få øvelsen tilpasset av behandleren din."
   activePath="/ovelsesbibliotek/"
 >
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
@@ -207,6 +207,8 @@ const pageLd = {
         <label class="chk"><input type="checkbox" id="vtFix"> Vis et fast punkt å se på (lettere)</label>
         <label class="chk"><input type="checkbox" id="vtOk"> Jeg sitter trygt og har lest «Før du starter»</label>
         <div class="go"><button class="btn" id="vtStart" type="button" disabled>Start</button><button class="btn ghost" id="vtHistBtn" type="button">Mine økter</button></div>
+        <button class="linkbtn" id="vtShare" type="button">Kopier lenke med disse innstillingene</button>
+        <p class="sharemsg" id="vtShareMsg" aria-live="polite" hidden></p>
         <div id="vtHist" class="hist" hidden></div>
       </div>
     </div>
@@ -226,6 +228,29 @@ const pageLd = {
   </div>
 </section>
 
+<section class="white tight">
+  <div class="c">
+    <span class="eyebrow">Best resultat</span>
+    <h2>Prøv selv, men få øvelsene tilpasset</h2>
+    <p class="narrowp">Du kan gjerne prøve deg forsiktig frem på egen hånd. Men det klart mest effektive er å bli undersøkt av en behandler som jobber med vestibulær rehabilitering. Hen kan finne ut hva som gir svimmelheten din, og tilpasse mønster, fart, tid og stilling nøyaktig til deg, og si når det er riktig å gå videre.</p>
+    <div class="two">
+      <div class="card">
+        <h3>Vis siden til behandleren din</h3>
+        <ul class="t">
+          <li>Alle innstillinger kan justeres: mønster, retning, fart, farger, tid og fast punkt.</li>
+          <li>Behandleren kan stille inn øvelsen for deg og kopiere en lenke med akkurat disse innstillingene. Når du åpner lenken, er alt klart.</li>
+          <li>Under «Mine økter» ser dere hva du har trent og hvor svimmel du ble. Det er nyttig å ta med til neste time.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Har du ingen behandler?</h3>
+        <p>Marie Hermansen undersøker svimmelhet og setter opp et tilpasset treningsprogram, på klinikken i Fetsund eller på video.</p>
+        <p class="links"><a href="/fa-hjelp/">Få hjelp →</a> <a href="/finn-behandler/">Finn behandler →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="skyS">
   <div class="c narrow">
     <span class="eyebrow">Spørsmål og svar</span>
@@ -240,8 +265,8 @@ const pageLd = {
 
 <section class="beigeS cta">
   <div class="c">
-    <h2>Usikker på hva som passer deg?</h2>
-    <p>En undersøkelse avklarer årsaken til svimmelheten, og hvilke øvelser du bør starte med.</p>
+    <h2>Usikker på hva som gir svimmelheten?</h2>
+    <p>En undersøkelse avklarer årsaken, og hvilke øvelser du bør starte med.</p>
     <a class="btn" href="/fa-hjelp/">Få hjelp</a>
   </div>
 </section>
@@ -269,6 +294,18 @@ const pageLd = {
 
   const S: any = { pat: "stripes", dir: "r", lvl: 2, col: "std", dur: 60, fix: false };
   try { Object.assign(S, JSON.parse(localStorage.getItem("vt-settings") || "{}")); } catch (e) {}
+  // Innstillinger fra en delt lenke (f.eks. fra behandleren) går foran lagrede.
+  // ?m=mønster&r=retning&n=nivå&f=farger&t=sekunder&p=1 (fast punkt)
+  const q = new URLSearchParams(location.search);
+  const fromLink = q.has("m") || q.has("n");
+  if (fromLink) {
+    if (q.has("m")) S.pat = q.get("m");
+    if (q.has("r")) S.dir = q.get("r");
+    if (q.has("n")) S.lvl = +q.get("n")! || 2;
+    if (q.has("f")) S.col = q.get("f");
+    if (q.has("t") && ["30", "60", "90", "120"].includes(q.get("t")!)) S.dur = +q.get("t")!;
+    S.fix = q.get("p") === "1";
+  }
   if (!DIRS[S.pat]) S.pat = "stripes";
   if (!COL[S.col]) S.col = "std";
 
@@ -375,6 +412,15 @@ const pageLd = {
   setLvl(S.lvl);
 
   new ResizeObserver(size).observe(cv);
+
+  const msg = (t: string) => { const m = $("vtShareMsg"); m.textContent = t; m.hidden = false; };
+  if (fromLink) { save(); msg("Innstillingene fra lenken er lagt inn."); }
+  $("vtShare").onclick = async () => {
+    const p = new URLSearchParams({ m: S.pat, r: S.dir, n: String(S.lvl), f: S.col, t: String(S.dur), p: S.fix ? "1" : "0" });
+    const link = location.origin + location.pathname + "?" + p.toString() + "#trening";
+    try { await navigator.clipboard.writeText(link); msg("Lenken er kopiert. Send den til pasienten, eller lagre den selv."); }
+    catch (e) { msg(link); }
+  };
 
   // Økt
   $("vtOk").onchange = (e: any) => { $("vtStart").disabled = !e.target.checked; };
@@ -518,6 +564,13 @@ const pageLd = {
 .vt .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink)}
 .vt .chk input{width:22px;height:22px;accent-color:var(--accent);flex:none;margin-top:2px}
 .vt .go{display:flex;gap:10px;flex-wrap:wrap}
+.vt .linkbtn{background:none;border:0;padding:6px 0;min-height:44px;text-align:left;color:var(--accent);font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.vt .sharemsg{font-size:14px;color:var(--ink-soft);overflow-wrap:anywhere}
+.vt .card h3{margin-bottom:10px}
+.vt .card p+p{margin-top:12px}
+.vt .links{display:flex;gap:18px;flex-wrap:wrap}
+.vt .links a{color:var(--accent);font-weight:700;text-decoration:none}
+.vt section.tight{padding-top:0}
 .vt .hist{font-size:15px;color:var(--ink-soft);line-height:1.7}
 .vt .tbox.focus{position:fixed;inset:0;z-index:1000;border-radius:0}
 .vt .tbox.focus .stage{aspect-ratio:auto;max-height:none;height:100%;min-height:0}
