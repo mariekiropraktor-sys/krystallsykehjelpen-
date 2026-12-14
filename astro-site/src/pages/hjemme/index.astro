@@ -146,7 +146,17 @@ function decorateExercise(ex) {
   };
 }
 
-const rehabExerciseGroup = rehabExercisesRaw.filter((ex) => ex.format !== "read").map(decorateExercise);
+const rehabExerciseGroup = [
+  ...rehabExercisesRaw.filter((ex) => ex.format !== "read").map(decorateExercise),
+  // Statisk øvelsesside (ikke Sanity): interaktiv trening mot svimmelhet fra synsinntrykk.
+  {
+    title: "Visuell tilvenning",
+    situasjon: HABITUERING_SECTIONS["vestibular-rehab"]?.title ?? "",
+    lead: "Svimmel i butikken eller av skjermer? Tren deg gradvis til å tåle bevegelse i synsfeltet.",
+    duration: "1–2 min",
+    href: "/ovelsesbibliotek/vestibular-rehab/visuell-tilvenning/?fra=hjemme",
+  },
+];
 const rehabAdviceGroup = rehabExercisesRaw.filter((ex) => ex.format === "read").map(decorateExercise);
 
 const rehabData = {

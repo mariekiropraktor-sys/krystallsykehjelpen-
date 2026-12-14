@@ -1,0 +1,623 @@
+---
+import Layout from "../../../../layouts/Layout.astro";
+
+// Visuell tilvenning (optokinetisk trening) – habitueringsøvelse med striper
+// og prikker i bevegelse. Statisk side som ligger foran den dynamiske
+// [categorySlug]/[exerciseSlug]-ruten (statiske ruter vinner i Astro).
+// Treneren er ren canvas + JavaScript uten biblioteker. Stilene er samlet
+// under .vt-klassen så de ikke lekker ut.
+//
+// SIKKERHET: Stripeperiode og maks hastighet er koblet i scriptet slik at et
+// punkt på skjermen aldri skifter mellom lyst og mørkt mer enn 2,5 ganger i
+// sekundet (holder seg unna frekvenser som kan utløse anfall hos lysfølsomme).
+// Ingenting beveger seg før brukeren selv trykker Start.
+
+const base = "https://www.krystallsykehjelpen.no";
+const url = `${base}/ovelsesbibliotek/vestibular-rehab/visuell-tilvenning/`;
+
+const faq = [
+  {
+    q: "Hvorfor blir jeg svimmel av striper som beveger seg?",
+    a: "Når balanseorganet har gitt feil signaler en stund, lener hjernen seg mer på synet. Da kan bevegelse i synsfeltet oppleves som om du selv beveger deg. Gjentatt, kontrollert eksponering gjør at reaksjonen gradvis blir mindre.",
+  },
+  {
+    q: "Hvor ofte skal jeg trene?",
+    a: "De fleste programmer bruker korte økter en til to ganger daglig. Følg det behandleren din har anbefalt.",
+  },
+  {
+    q: "Kan jeg bruke mobilen?",
+    a: "Ja, men en større skjerm gir sterkere effekt. Øvelsen fyller hele skjermen når du starter. Hold mobilen i armlengdes avstand.",
+  },
+  {
+    q: "Hva hvis jeg blir dårligere?",
+    a: "Gå ned ett nivå eller kort ned tiden. Blir du fortsatt dårlig lenge etterpå, bør du få veiledning.",
+  },
+];
+
+const ladder = [
+  { lvl: "Nivå 1–3", txt: "Sittende, med fast punkt, mild kontrast", w: 20 },
+  { lvl: "Nivå 3–5", txt: "Sittende, uten fast punkt, middels kontrast", w: 40 },
+  { lvl: "Nivå 5–7", txt: "Stående med støtte, prikker og striper", w: 60 },
+  { lvl: "Nivå 7–10", txt: "Stående, lengre økter, også snurr", w: 85 },
+];
+
+// Forsidebildet: et stillestående utsnitt av prikkmønsteret fra treneren.
+// Bevisst uten animasjon – mange som leser siden er sensitive for bevegelse.
+// Fast frø, så bildet blir likt ved hver bygging. Ingen prikker rett rundt
+// det faste punktet i midten.
+const heroDots = (() => {
+  const pal = ["#1e4c96", "#256478", "#5fc1d6", "#1e4c96", "#5fc1d6"];
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const out: { x: string; y: string; r: string; c: string }[] = [];
+  for (let i = 0; i < 150; i++) {
+    const x = rnd() * 600, y = rnd() * 450, r = 5 + rnd() * 12, c = pal[Math.floor(rnd() * pal.length)];
+    if (Math.hypot(x - 300, y - 225) < 34 + r) continue;
+    out.push({ x: x.toFixed(1), y: y.toFixed(1), r: r.toFixed(1), c });
+  }
+  return out;
+})();
+
+const breadcrumbLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Hjem", item: `${base}/` },
+    { "@type": "ListItem", position: 2, name: "Øvelsesbibliotek", item: `${base}/ovelsesbibliotek/` },
+    { "@type": "ListItem", position: 3, name: "Vestibulær rehabilitering", item: `${base}/ovelsesbibliotek/vestibular-rehab/` },
+    { "@type": "ListItem", position: 4, name: "Visuell tilvenning", item: url },
+  ],
+};
+
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+
+const pageLd = {
+  "@context": "https://schema.org",
+  "@type": "MedicalWebPage",
+  citation: [
+    "Pavlou M, Bronstein AM, Davies RA. Randomized trial of supervised versus unsupervised optokinetic exercise in persons with peripheral vestibular disorders. Neurorehabil Neural Repair. 2013;27(3):208-18. doi:10.1177/1545968312461715",
+    "Choi SY et al. Effect of vestibular exercise and optokinetic stimulation using virtual reality in persistent postural-perceptual dizziness. Sci Rep. 2021. PMID: 34262120",
+  ],
+  name: "Visuell tilvenning: trening mot svimmelhet fra synsinntrykk",
+  url,
+  inLanguage: "nb-NO",
+  about: { "@type": "MedicalTherapy", name: "Vestibulær rehabilitering – optokinetisk habituering" },
+  author: { "@type": "Person", name: "Marie Hermansen", jobTitle: "Kiropraktor" },
+};
+---
+
+<Layout
+  title="Visuell tilvenning: øvelse mot svimmelhet fra synsinntrykk | Krystallsykehjelpen"
+  description="Blir du svimmel i butikken, i trafikken eller av skjermer? Tren hjernen til å tåle travle synsinntrykk med striper og prikker i bevegelse. Still inn fart, mønster og tid selv, eller få øvelsen tilpasset av behandleren din."
+  activePath="/ovelsesbibliotek/"
+>
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(pageLd)} />
+
+  <div class="vt">
+
+<section class="hero">
+  <div class="c">
+    <nav class="crumbs"><a href="/ovelsesbibliotek/">Øvelsesbibliotek</a> / <a href="/ovelsesbibliotek/vestibular-rehab/">Vestibulær rehabilitering</a> / Visuell tilvenning</nav>
+    <div class="hgrid">
+      <div class="htext">
+        <span class="eyebrow">Habituering</span>
+        <h1>Visuell tilvenning</h1>
+        <p class="lead">Blir du svimmel i butikken, i trafikken eller når du scroller på mobilen? Med striper og prikker i bevegelse kan du trene hjernen til å tåle travle synsinntrykk, litt og litt.</p>
+        <a class="btn" href="#trening">Gå til treningen ↓</a>
+      </div>
+      <figure class="hpic" aria-hidden="true">
+        <svg viewBox="0 0 600 450" role="presentation" focusable="false">
+          <defs>
+            <radialGradient id="vtFade" cx="50%" cy="50%" r="62%">
+              <stop offset="55%" stop-color="#fff" stop-opacity="1" />
+              <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+            </radialGradient>
+            <mask id="vtMask"><rect width="600" height="450" fill="url(#vtFade)" /></mask>
+          </defs>
+          <rect width="600" height="450" fill="#f6f0e4" />
+          <g mask="url(#vtMask)">
+            {heroDots.map((d) => <circle cx={d.x} cy={d.y} r={d.r} fill={d.c} />)}
+          </g>
+          <circle cx="300" cy="225" r="13" fill="#fff" />
+          <circle cx="300" cy="225" r="8" fill="#5fc1d6" />
+        </svg>
+      </figure>
+      <div class="facts">
+        <div><b>1–2</b><span>minutter per runde</span></div>
+        <div><b>Sittende</b><span>er der alle starter</span></div>
+        <div><b>Lavt</b><span>startnivå, økes gradvis</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="white">
+  <div class="c prose">
+    <span class="eyebrow">Om visuell svimmelhet</span>
+    <h2>Svimmel i butikken eller foran skjermen?</h2>
+    <p>Mange med svimmelhet blir verre i butikken, i trafikken, blant mange mennesker, foran skjermer eller av mønstrete gulv. Dette kalles visuell svimmelhet, eller visuelt utløst svimmelhet. Det er vanlig ved <a href="/svimmelhet/pppd/">PPPD</a>, etter betennelse på balansenerven og andre skader på balanseorganet, ved <a href="/svimmelhet/vestibulaer-migrene/">vestibulær migrene</a> og noen ganger som <a href="/blogg/restsvimmelhet-etter-krystallsyke/">restsvimmelhet etter krystallsyke</a>.</p>
+
+    <h3>Hvorfor skjer det?</h3>
+    <p>Balansen bygger på tre kilder: balanseorganet i det indre øret, synet og følesansen i kroppen. Når balanseorganet har gitt upålitelige signaler en tid, begynner hjernen å stole mer på synet. Da kan bevegelse rundt deg bli tolket som at du selv beveger deg, og du kjenner deg svimmel, ustø eller uvel.</p>
+
+    <h3>Hva er optokinetisk trening?</h3>
+    <p>Optokinetisk betyr bevegelse i synsfeltet. Øvelsen utsetter deg for kontrollert bevegelse, med striper eller prikker som glir forbi, i en dose du tåler. Gjentatt over uker lærer hjernen at bevegelsen er ufarlig, og reaksjonen blir mindre. Det kalles habituering eller tilvenning. Treningen er som regel én del av et større program med <a href="/ovelsesbibliotek/vestibular-rehab/">øvelser for balanse og blikkstabilisering</a>.</p>
+
+    <h3>Hva sier forskningen?</h3>
+    <p>Britiske studier har vist at vestibulær rehabilitering med optokinetisk trening kan bedre visuell svimmelhet og gangfunksjon. I en randomisert studie ble deltakerne omtrent like mye bedre enten de trente med en avansert rotasjonsmaskin eller med en vanlig video. Men langt flere falt fra når de trente helt på egen hånd uten oppfølging. En koreansk studie av pasienter med PPPD fant at øvelsene hjalp, og at de med mest visuell svimmelhet bedret seg mest. Forskerne mente derfor at hvor mye synsbelastning man får, bør tilpasses hvor plaget man er.</p>
+    <p class="src">Kilder: <a href="https://doi.org/10.1177/1545968312461715" rel="noopener">Pavlou og medarbeidere, Neurorehabilitation and Neural Repair 2013</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8280184/" rel="noopener">Choi og medarbeidere, Scientific Reports 2021</a></p>
+  </div>
+</section>
+
+<section class="white tight">
+  <div class="c">
+    <span class="eyebrow">Før du begynner</span>
+    <h2>Passer øvelsen for deg?</h2>
+    <p class="narrowp">Øvelsen er laget for svimmelhet som utløses av synsinntrykk. Den behandler ikke krystallene i øret. Har du aktiv krystallsyke, trenger du en reposisjonsmanøver først.</p>
+    <div class="two">
+      <div class="card">
+        <h3>Kan passe hvis du</h3>
+        <ul class="t">
+          <li>blir svimmel eller uvel av travle omgivelser, mønstre eller skjermer</li>
+          <li>har restsvimmelhet etter behandlet krystallsyke</li>
+          <li>har fått påvist PPPD eller visuell overfølsomhet</li>
+          <li>har vestibulær migrene og er i en rolig periode, med forsiktig dosering</li>
+        </ul>
+      </div>
+      <div class="safe">
+        <h3>Ikke bruk øvelsen hvis du</h3>
+        <ul class="t">
+          <li>har epilepsi eller har reagert på blinkende lys eller mønstre</li>
+          <li>har akutt, ny svimmelhet som ikke er undersøkt</li>
+          <li>er midt i et migreneanfall</li>
+          <li>får hodepine, synsforstyrrelser, nummenhet eller talevansker. Stopp og ta kontakt med lege.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="beigeS">
+  <div class="c">
+    <h2>Før du starter</h2>
+    <div class="steps3">
+      <div><b>Sitt trygt</b><p>Sitt i en stol med ryggstøtte, en armlengde fra skjermen. Gjerne med noen i nærheten de første gangene.</p></div>
+      <div><b>Start lavt</b><p>Begynn på nivå 1–2 og kort tid. Det er bedre å øke for sakte enn for fort.</p></div>
+      <div><b>Stopp når du vil</b><p>Trykk hvor som helst på skjermen eller på Esc, så stopper bevegelsen med en gang.</p></div>
+    </div>
+    <div class="card scalecard">
+      <b>Hvor svimmel er passe?</b>
+      <div class="scale" aria-hidden="true"><i style="background:#cfe7ea"></i><i style="background:#9fd3de"></i><i style="background:#5fc1d6"></i><i style="background:#256478"></i><i style="background:#1e4c96"></i><i style="background:#0e2650"></i></div>
+      <div class="scalelbl"><span>0 Ingen</span><span>3–5 Passe</span><span>10 Verst tenkelig</span></div>
+      <p>Litt svimmelhet under øvelsen er meningen. Den bør gi seg innen noen minutter etterpå. Blir du dårlig lenge, var dosen for høy.</p>
+    </div>
+  </div>
+</section>
+
+<section class="skyS" id="trening">
+  <div class="c">
+    <span class="eyebrow">Øvelsen</span>
+    <h2>Treningen</h2>
+    <p class="narrowp">Velg mønster, retning og fart. Se rolig mot midten av skjermen og la mønsteret gli forbi. Innstillingene dine huskes på denne enheten.</p>
+    <div class="tbox" id="vtBox">
+      <div class="stage" id="vtStage">
+        <canvas id="vtCv" aria-label="Mønster i bevegelse" role="img"></canvas>
+        <div class="hud"><span class="pill" id="vtLvl">Nivå 2</span><span class="pill" id="vtTime">1:00</span></div>
+        <div class="overlay" id="vtIdle"><p>Forhåndsvisning. Ingenting beveger seg før du trykker Start.</p></div>
+        <div class="overlay" id="vtRateOv" hidden>
+          <div>
+            <p class="rq">Hvor svimmel ble du?</p>
+            <div class="seg center" id="vtRate"></div>
+            <p id="vtRateMsg" class="rmsg" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="grp"><span class="h">Mønster</span><div class="seg" id="vtPat"></div></div>
+        <div class="grp"><span class="h">Retning</span><div class="seg" id="vtDir"></div></div>
+        <div class="grp"><label class="h" for="vtSpd">Hastighet</label>
+          <div class="speed"><button type="button" id="vtDn" aria-label="Saktere">−</button><input type="range" id="vtSpd" min="1" max="10" step="1" value="2"><button type="button" id="vtUp" aria-label="Raskere">+</button><output id="vtSpdOut">2</output></div>
+        </div>
+        <div class="grp"><span class="h">Farger</span><div class="seg" id="vtCol"></div></div>
+        <div class="grp"><span class="h">Tid</span><div class="seg" id="vtDur"></div></div>
+        <label class="chk"><input type="checkbox" id="vtFix"> Vis et fast punkt å se på (lettere)</label>
+        <label class="chk"><input type="checkbox" id="vtOk"> Jeg sitter trygt og har lest «Før du starter»</label>
+        <div class="go"><button class="btn" id="vtStart" type="button" disabled>Start</button><button class="btn ghost" id="vtHistBtn" type="button">Mine økter</button></div>
+        <button class="linkbtn" id="vtShare" type="button">Kopier lenke med disse innstillingene</button>
+        <p class="sharemsg" id="vtShareMsg" aria-live="polite" hidden></p>
+        <div id="vtHist" class="hist" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="white">
+  <div class="c">
+    <span class="eyebrow">Progresjon</span>
+    <h2>Slik bygger du opp</h2>
+    <p class="narrowp">Gå videre når en runde gir lite svimmelhet to dager på rad. Endre én ting om gangen.</p>
+    <div class="ladder">
+      {ladder.map((l) => (
+        <div class="rung"><span class="tag">{l.lvl}</span><span>{l.txt}</span><span class="bar" style={`--w:${l.w}%`}></span></div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="white tight">
+  <div class="c">
+    <span class="eyebrow">Best resultat</span>
+    <h2>Prøv selv, men få øvelsene tilpasset</h2>
+    <p class="narrowp">Du kan gjerne prøve deg forsiktig frem på egen hånd. Men det klart mest effektive er å bli undersøkt av en behandler som jobber med vestibulær rehabilitering. Hen kan finne ut hva som gir svimmelheten din, og tilpasse mønster, fart, tid og stilling nøyaktig til deg, og si når det er riktig å gå videre.</p>
+    <div class="two">
+      <div class="card">
+        <h3>Vis siden til behandleren din</h3>
+        <ul class="t">
+          <li>Alle innstillinger kan justeres: mønster, retning, fart, farger, tid og fast punkt.</li>
+          <li>Behandleren kan stille inn øvelsen for deg og kopiere en lenke med akkurat disse innstillingene. Når du åpner lenken, er alt klart.</li>
+          <li>Under «Mine økter» ser dere hva du har trent og hvor svimmel du ble. Det er nyttig å ta med til neste time.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Har du ingen behandler?</h3>
+        <p>Marie Hermansen undersøker svimmelhet og setter opp et tilpasset treningsprogram, på klinikken i Fetsund eller på video.</p>
+        <p class="links"><a href="/fa-hjelp/">Få hjelp →</a> <a href="/finn-behandler/">Finn behandler →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="skyS">
+  <div class="c narrow">
+    <span class="eyebrow">Spørsmål og svar</span>
+    <h2>Det mange lurer på</h2>
+    <div class="faq">
+      {faq.map((f, i) => (
+        <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="beigeS cta">
+  <div class="c">
+    <h2>Usikker på hva som gir svimmelheten?</h2>
+    <p>En undersøkelse avklarer årsaken, og hvilke øvelser du bør starte med.</p>
+    <a class="btn" href="/fa-hjelp/">Få hjelp</a>
+  </div>
+</section>
+
+  </div>
+</Layout>
+
+<script>
+(function () {
+  const $ = (id: string) => document.getElementById(id) as any;
+  const box = $("vtBox");
+  if (!box) return;
+
+  const C = { navy2: "#1e4c96", deep: "#0e2650", acc: "#256478", turk: "#5fc1d6", sky: "#eef4f3", ivory: "#f6f0e4" };
+  const PAT: [string, string][] = [["stripes", "Striper"], ["dots", "Prikker"], ["spin", "Snurr"]];
+  const LIN: [string, string][] = [["r", "Mot høyre"], ["l", "Mot venstre"], ["u", "Opp"], ["d", "Ned"]];
+  const DIRS: Record<string, [string, string][]> = { stripes: LIN, dots: LIN, spin: [["cw", "Med klokka"], ["ccw", "Mot klokka"]] };
+  // [navn, bakgrunn, stripefarge, prikkfarger]
+  const COL: Record<string, [string, string, string, string[]]> = {
+    mild: ["Mild", C.sky, "#bcd6d3", ["#9fc9c4", "#bcd6d3"]],
+    std: ["Middels", C.ivory, C.navy2, [C.navy2, C.acc, C.turk]],
+    dark: ["Mørk", C.deep, "#7fa9b8", ["#7fa9b8", C.turk, "#c9d8d6"]],
+  };
+  const DUR: [string, string][] = [["30", "30 sek"], ["60", "1 min"], ["90", "1,5 min"], ["120", "2 min"]];
+
+  const S: any = { pat: "stripes", dir: "r", lvl: 2, col: "std", dur: 60, fix: false };
+  try { Object.assign(S, JSON.parse(localStorage.getItem("vt-settings") || "{}")); } catch (e) {}
+  // Innstillinger fra en delt lenke (f.eks. fra behandleren) går foran lagrede.
+  // ?m=mønster&r=retning&n=nivå&f=farger&t=sekunder&p=1 (fast punkt)
+  const q = new URLSearchParams(location.search);
+  const fromLink = q.has("m") || q.has("n");
+  if (fromLink) {
+    if (q.has("m")) S.pat = q.get("m");
+    if (q.has("r")) S.dir = q.get("r");
+    if (q.has("n")) S.lvl = +q.get("n")! || 2;
+    if (q.has("f")) S.col = q.get("f");
+    if (q.has("t") && ["30", "60", "90", "120"].includes(q.get("t")!)) S.dur = +q.get("t")!;
+    S.fix = q.get("p") === "1";
+  }
+  if (!DIRS[S.pat]) S.pat = "stripes";
+  if (!COL[S.col]) S.col = "std";
+
+  const save = () => { try { localStorage.setItem("vt-settings", JSON.stringify(S)); } catch (e) {} };
+  const fmt = (s: number) => { s = Math.ceil(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+  function seg(id: string, opts: [string, string][], key: string, after?: () => void) {
+    const el = $(id);
+    el.textContent = "";
+    opts.forEach(([v, label]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.v = v; b.textContent = label;
+      el.appendChild(b);
+    });
+    const sync = () => el.querySelectorAll("button").forEach((b: any) => b.setAttribute("aria-pressed", String(b.dataset.v === String(S[key]))));
+    el.onclick = (e: any) => {
+      const b = e.target.closest("button");
+      if (!b || run) return;
+      S[key] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v;
+      sync(); after && after(); save(); draw(0);
+    };
+    sync();
+  }
+  function buildDir() {
+    if (!DIRS[S.pat].some((d) => d[0] === S.dir)) S.dir = DIRS[S.pat][0][0];
+    seg("vtDir", DIRS[S.pat], "dir");
+  }
+
+  const cv = $("vtCv") as HTMLCanvasElement;
+  const ctx = cv.getContext("2d")!;
+  let W = 0, H = 0, M = 0, dots: any[] = [];
+  let off = 0, ang = 0, alpha = 1;
+  let stageTop = 0;
+  let run = false, last = 0, left = 0, stopping = false, done = 0;
+
+  function makeDots() {
+    const D = Math.hypot(W, H), n = Math.round((D * D) / 2600), pal = COL[S.col][3];
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    dots = Array.from({ length: n }, () => ({ x: rnd() * D, y: rnd() * D, r: M * (0.012 + rnd() * 0.022), c: pal[Math.floor(rnd() * pal.length)] }));
+  }
+  function size() {
+    const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height; M = Math.min(W, H);
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    makeDots(); draw(0);
+  }
+
+  function draw(dt: number) {
+    if (!W) return;
+    const [, bg, fg] = COL[S.col];
+    const per = M * 0.2;
+    // Maks 2,5 lys/mørk-skifter per sekund, uansett nivå og skjermstørrelse.
+    const v = Math.min(S.lvl * 0.045 * M, 2.5 * per);
+    const cx = W / 2, cy = H / 2, D = Math.hypot(W, H);
+    ctx.globalAlpha = 1; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = alpha;
+    if (S.pat === "spin") {
+      ang += (S.dir === "cw" ? 1 : -1) * S.lvl * 6 * Math.PI / 180 * dt;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+      for (const d of dots) { ctx.fillStyle = d.c; ctx.beginPath(); ctx.arc(d.x - D / 2, d.y - D / 2, d.r, 0, 6.283); ctx.fill(); }
+      ctx.restore();
+    } else {
+      off = (off + v * dt) % (S.pat === "dots" ? D : per);
+      const rot = ({ r: 0, l: Math.PI, u: -Math.PI / 2, d: Math.PI / 2 } as any)[S.dir] || 0;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+      if (S.pat === "stripes") {
+        // Myke stripekanter (gradient) i stedet for skarpe kanter.
+        const g = ctx.createLinearGradient(0, 0, per, 0);
+        g.addColorStop(0, fg); g.addColorStop(0.38, fg); g.addColorStop(0.5, bg); g.addColorStop(0.88, bg); g.addColorStop(1, fg);
+        ctx.fillStyle = g;
+        for (let x = -D / 2 - per + off; x < D / 2; x += per) { ctx.save(); ctx.translate(x, 0); ctx.fillRect(0, -D / 2, per + 1, D); ctx.restore(); }
+      } else {
+        for (const d of dots) { const x = ((d.x + off) % D) - D / 2; ctx.fillStyle = d.c; ctx.beginPath(); ctx.arc(x, d.y - D / 2, d.r, 0, 6.283); ctx.fill(); }
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    if (S.fix) {
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 6.283); ctx.fill();
+      ctx.fillStyle = C.turk; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 6.283); ctx.fill();
+    }
+  }
+
+  // Kontroller
+  seg("vtPat", PAT, "pat", () => { buildDir(); makeDots(); });
+  buildDir();
+  seg("vtCol", Object.entries(COL).map(([k, v]) => [k, v[0]] as [string, string]), "col", makeDots);
+  seg("vtDur", DUR, "dur", () => { $("vtTime").textContent = fmt(S.dur); });
+  $("vtTime").textContent = fmt(S.dur);
+  $("vtFix").checked = !!S.fix;
+  $("vtFix").onchange = (e: any) => { S.fix = e.target.checked; save(); draw(0); };
+
+  const spd = $("vtSpd");
+  function setLvl(n: number) {
+    S.lvl = Math.max(1, Math.min(10, n || 1));
+    spd.value = S.lvl; $("vtSpdOut").textContent = S.lvl; $("vtLvl").textContent = "Nivå " + S.lvl;
+    save();
+  }
+  spd.oninput = () => setLvl(+spd.value);
+  $("vtDn").onclick = () => setLvl(S.lvl - 1);
+  $("vtUp").onclick = () => setLvl(S.lvl + 1);
+  setLvl(S.lvl);
+
+  new ResizeObserver(size).observe(cv);
+
+  const msg = (t: string) => { const m = $("vtShareMsg"); m.textContent = t; m.hidden = false; };
+  if (fromLink) { save(); msg("Innstillingene fra lenken er lagt inn."); }
+  $("vtShare").onclick = async () => {
+    const p = new URLSearchParams({ m: S.pat, r: S.dir, n: String(S.lvl), f: S.col, t: String(S.dur), p: S.fix ? "1" : "0" });
+    const link = location.origin + location.pathname + "?" + p.toString() + "#trening";
+    try { await navigator.clipboard.writeText(link); msg("Lenken er kopiert. Send den til pasienten, eller lagre den selv."); }
+    catch (e) { msg(link); }
+  };
+
+  // Økt
+  $("vtOk").onchange = (e: any) => { $("vtStart").disabled = !e.target.checked; };
+  $("vtStart").onclick = () => {
+    $("vtIdle").hidden = true; $("vtRateOv").hidden = true;
+    stageTop = $("vtStage").getBoundingClientRect().top + window.scrollY;
+    box.classList.add("focus"); document.documentElement.style.overflow = "hidden";
+    try { box.requestFullscreen && box.requestFullscreen().catch(() => {}); } catch (e) {}
+    run = true; stopping = false; alpha = 0; left = S.dur; last = performance.now();
+    requestAnimationFrame(tick);
+  };
+  function tick(now: number) {
+    if (!run) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (stopping) { alpha = Math.max(0, alpha - dt * 2); if (alpha <= 0) { finish(); return; } }
+    else { alpha = Math.min(1, alpha + dt / 1.5); left -= dt; if (left <= 0) stopping = true; }
+    $("vtTime").textContent = fmt(Math.max(0, left));
+    draw(dt);
+    requestAnimationFrame(tick);
+  }
+  const stop = () => { if (run) stopping = true; };
+  $("vtStage").addEventListener("click", stop);
+  window.addEventListener("keydown", (e) => { if (run && (e.key === "Escape" || e.key === " ")) { e.preventDefault(); stop(); } });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) stop(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && run) { stopping = true; alpha = 0; finish(); } });
+
+  function finish() {
+    run = false; done = S.dur - Math.max(0, left);
+    box.classList.remove("focus"); document.documentElement.style.overflow = "";
+    try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {}
+    alpha = 1; draw(0);
+    $("vtTime").textContent = fmt(S.dur);
+    const r = $("vtRate"); r.textContent = "";
+    for (let i = 0; i <= 10; i++) { const b = document.createElement("button"); b.type = "button"; b.dataset.v = String(i); b.textContent = String(i); r.appendChild(b); }
+    $("vtRateMsg").textContent = "";
+    $("vtRateOv").hidden = false;
+    // Tilbake til treneren etter fokusmodus (vent én frame til layouten er på plass).
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: stageTop - 90, behavior: "instant" as ScrollBehavior });
+    });
+  }
+  $("vtRate").onclick = (e: any) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const v = +b.dataset.v;
+    $("vtRate").querySelectorAll("button").forEach((x: any) => x.setAttribute("aria-pressed", String(x === b)));
+    $("vtRateMsg").textContent = v <= 2
+      ? "Lite svimmel. Klarer du dette to dager på rad, kan du gå opp ett nivå."
+      : v <= 5 ? "Passe utfordrende. Bli på dette nivået til det kjennes lettere."
+      : "Ganske kraftig. Gå ned ett nivå eller kort ned tiden neste gang.";
+    try {
+      const h = JSON.parse(localStorage.getItem("vt-log") || "[]");
+      h.unshift({ d: new Date().toLocaleDateString("nb-NO"), p: S.pat, l: S.lvl, s: Math.round(done), r: v });
+      localStorage.setItem("vt-log", JSON.stringify(h.slice(0, 10)));
+    } catch (err) {}
+    setTimeout(() => { $("vtRateOv").hidden = true; $("vtIdle").hidden = false; }, 5000);
+  };
+  $("vtHistBtn").onclick = () => {
+    const el = $("vtHist"); el.hidden = !el.hidden; el.textContent = "";
+    let h: any[] = [];
+    try { h = JSON.parse(localStorage.getItem("vt-log") || "[]"); } catch (e) {}
+    if (!h.length) { el.textContent = "Ingen økter ennå."; return; }
+    const nm: Record<string, string> = Object.fromEntries(PAT);
+    h.forEach((x) => { const d = document.createElement("div"); d.textContent = `${x.d} · ${nm[x.p] || ""} · nivå ${x.l} · ${x.s} sek · svimmelhet ${x.r}/10`; el.appendChild(d); });
+  };
+})();
+</script>
+
+<style is:global>
+.vt{--white:#fff;--muted:rgba(22,56,117,.62);--shadow:0 8px 24px rgba(22,56,117,.07);color:var(--ink);background:var(--sky)}
+.vt .c{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.vt .narrow{max-width:720px}
+.vt .narrowp{max-width:640px;margin-bottom:24px}
+.vt h1{font-size:clamp(2rem,4.6vw,3rem);line-height:1.1;text-wrap:balance}
+.vt h2{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.18;margin-bottom:14px;text-wrap:balance}
+.vt h3{line-height:1.3}
+.vt p{font-size:1.08rem;line-height:1.65;color:var(--ink-soft);margin:0}
+.vt b,.vt strong{color:var(--navy)}
+.vt .eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:14px;display:block}
+.vt section{padding:76px 0}
+@media(max-width:700px){.vt section{padding:52px 0}}
+.vt .white{background:var(--white)}
+.vt .skyS{background:var(--sky)}
+.vt .beigeS{background:var(--beige)}
+.vt .btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:13px 22px;min-height:48px;border-radius:999px;border:1.5px solid transparent;cursor:pointer;background:var(--navy-2);color:var(--white);text-decoration:none;font-family:inherit}
+.vt .btn.ghost{background:var(--white);color:var(--navy);border-color:var(--navy)}
+.vt .btn:disabled{opacity:.4;cursor:not-allowed}
+.vt button:focus-visible,.vt a:focus-visible,.vt summary:focus-visible,.vt input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.vt ul.t{list-style:none;padding:0;margin:0}
+.vt ul.t li{position:relative;padding-left:26px;margin:.5em 0;color:var(--ink-soft);line-height:1.55}
+.vt ul.t li::before{content:"";position:absolute;left:4px;top:.6em;width:9px;height:9px;border-radius:50%;background:var(--turquoise)}
+
+.vt .hero{background:linear-gradient(var(--beige),var(--sky));padding:56px 0 64px}
+.vt .crumbs{font-size:13.5px;color:var(--muted);margin-bottom:24px}
+.vt .crumbs a{color:var(--navy-2);font-weight:600;text-decoration:none}
+.vt .hgrid{display:grid;gap:24px}
+.vt .hpic{margin:0;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);background:#f6f0e4}
+.vt .hpic svg{display:block;width:100%;height:auto}
+.vt .hero .lead{margin:18px 0 26px;max-width:620px}
+.vt .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.vt .facts div{background:var(--white);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.vt .facts b{display:block;font-family:var(--font-display);font-size:clamp(20px,3vw,26px);font-weight:600}
+.vt .facts span{display:block;color:var(--ink-soft);font-size:13.5px;line-height:1.35}
+@media(min-width:900px){.vt .hgrid{grid-template-columns:1.15fr 1fr;align-items:center;column-gap:48px}.vt .hpic{grid-column:2;grid-row:1/span 2}.vt .facts{grid-column:1;grid-row:2;align-self:start}}
+
+.vt .two{display:grid;gap:20px}
+@media(min-width:860px){.vt .two{grid-template-columns:1fr 1fr}}
+.vt .card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.vt .safe{background:var(--white);border:1.5px solid var(--navy-2);border-radius:var(--radius);padding:24px}
+.vt .safe h3{color:var(--navy-2)}
+
+.vt .steps3{display:grid;gap:14px;margin:10px 0 16px}
+@media(min-width:860px){.vt .steps3{grid-template-columns:repeat(3,1fr)}}
+.vt .steps3 div{background:var(--white);border-radius:var(--radius);padding:20px}
+.vt .steps3 b{display:block;margin-bottom:4px}
+.vt .scale{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:12px 0 6px}
+.vt .scale i{flex:1}
+.vt .scalelbl{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-soft);margin-bottom:12px}
+
+.vt .tbox{background:var(--white);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;display:grid}
+@media(min-width:900px){.vt .tbox{grid-template-columns:1.5fr 1fr}}
+.vt .stage{position:relative;background:var(--navy-deep);aspect-ratio:4/3;max-height:70vh;width:100%;cursor:pointer}
+@media(min-width:900px){.vt .stage{aspect-ratio:auto;min-height:540px;max-height:none}}
+.vt .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vt .hud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;pointer-events:none}
+.vt .pill{background:rgba(14,38,80,.78);color:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+.vt .overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:rgba(14,38,80,.55);cursor:default}
+.vt .overlay[hidden]{display:none}
+.vt .overlay p{color:#fff;max-width:34ch;margin:0 auto}
+.vt .overlay .rq{font-family:var(--font-display);font-size:22px;margin-bottom:14px}
+.vt .overlay .rmsg{margin-top:14px;min-height:3.2em}
+.vt .panel{padding:22px;display:grid;gap:18px;align-content:start}
+.vt .grp .h{display:block;font-weight:700;color:var(--navy);font-size:15px;margin-bottom:8px}
+.vt .seg{display:flex;flex-wrap:wrap;gap:8px}
+.vt .seg.center{justify-content:center;max-width:360px;margin:0 auto}
+.vt .seg button{font-family:inherit;border:1.5px solid var(--line);background:var(--white);color:var(--ink);border-radius:999px;padding:9px 14px;min-height:44px;min-width:44px;font-size:15px;cursor:pointer}
+.vt .seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.vt .speed{display:flex;align-items:center;gap:12px}
+.vt .speed button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--white);font-size:22px;color:var(--navy);flex:none;cursor:pointer;font-family:inherit}
+.vt .speed input{flex:1;min-width:0;accent-color:var(--accent);height:44px}
+.vt .speed output{font-family:var(--font-display);font-size:24px;color:var(--navy);width:2.2ch;text-align:right}
+.vt .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink)}
+.vt .chk input{width:22px;height:22px;accent-color:var(--accent);flex:none;margin-top:2px}
+.vt .go{display:flex;gap:10px;flex-wrap:wrap}
+.vt .linkbtn{background:none;border:0;padding:6px 0;min-height:44px;text-align:left;color:var(--accent);font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.vt .sharemsg{font-size:14px;color:var(--ink-soft);overflow-wrap:anywhere}
+.vt .card h3{margin-bottom:10px}
+.vt .card p+p{margin-top:12px}
+.vt .links{display:flex;gap:18px;flex-wrap:wrap}
+.vt .links a{color:var(--accent);font-weight:700;text-decoration:none}
+.vt section.tight{padding-top:0}
+.vt .prose{max-width:760px}
+.vt .prose h3{font-size:1.3rem;margin:30px 0 8px}
+.vt .prose p+p{margin-top:14px}
+.vt .prose a{color:var(--accent);text-underline-offset:3px}
+.vt .prose .src{font-size:14px}
+.vt .hist{font-size:15px;color:var(--ink-soft);line-height:1.7}
+.vt .tbox.focus{position:fixed;inset:0;z-index:1000;border-radius:0}
+.vt .tbox.focus .stage{aspect-ratio:auto;max-height:none;height:100%;min-height:0}
+.vt .tbox.focus .panel{display:none}
+.vt .tbox.focus{grid-template-columns:1fr}
+
+.vt .ladder{display:grid;gap:10px;margin-top:8px}
+.vt .rung{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;color:var(--ink-soft)}
+.vt .rung .tag{font-family:var(--font-display);font-weight:600;color:var(--accent);white-space:nowrap}
+.vt .rung .bar{grid-column:1/-1;width:var(--w);height:8px;border-radius:999px;background:var(--turquoise)}
+
+.vt .faq{margin-top:20px;border-top:1px solid var(--line)}
+.vt .faq details{border-bottom:1px solid var(--line)}
+.vt .faq summary{list-style:none;cursor:pointer;padding:19px 40px 19px 0;font-family:var(--font-display);font-weight:500;font-size:18px;color:var(--navy);position:relative}
+.vt .faq summary::-webkit-details-marker{display:none}
+.vt .faq summary::after{content:"+";position:absolute;right:6px;top:14px;font-size:24px;color:var(--accent);font-weight:400}
+.vt .faq details[open] summary::after{content:"–"}
+.vt .faq details p{font-size:16.5px;padding-bottom:20px}
+
+.vt .cta{text-align:center}
+.vt .cta p{max-width:560px;margin:0 auto 22px}
+@media (prefers-reduced-motion:reduce){.vt *{transition:none!important;scroll-behavior:auto!important}}
+</style>
