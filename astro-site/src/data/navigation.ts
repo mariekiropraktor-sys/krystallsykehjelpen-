@@ -51,7 +51,15 @@ export const navigationTabs: NavTab[] = [
     label: "Hjelp deg selv",
     items: [
       { kind: "link", label: "Krystallsykehjelpen hjemme", href: "/hjemme/", description: "Veiledet selvhjelp for krystallsyke" },
-      { kind: "link", label: "Øvelsesbibliotek", href: "/ovelsesbibliotek/" },
+      // Øvelsesbiblioteket med gruppene som underpunkter. Beskrivelsen under
+      // hver gruppe (øvelsesnavnene) fylles inn fra Sanity i
+      // getNavigationTabs() — tekstene her er bare reserve hvis Sanity svikter.
+      { kind: "link", label: "Øvelsesbibliotek →", href: "/ovelsesbibliotek/" },
+      { kind: "link", label: "Bakre buegang", href: "/ovelsesbibliotek/bakre-buegang/", sub: true, description: "Epley-manøver, Semont-manøver" },
+      { kind: "link", label: "Horisontal buegang", href: "/ovelsesbibliotek/horisontale-buegang/", sub: true, description: "Barbecue-rull (Lempert), Gufoni-manøver" },
+      { kind: "link", label: "Øvre buegang", href: "/ovelsesbibliotek/ovre-buegang/", sub: true, description: "Dyp hodehenging (Yacovino-manøver)" },
+      { kind: "link", label: "Vestibulær rehabilitering", href: "/ovelsesbibliotek/vestibular-rehab/", sub: true, description: "Brandt-Daroff-øvelser, Cawthorne-Cooksey balanseprogram, Blikkstabiliseringsøvelser, Visuell tilvenning" },
+      { kind: "link", label: "Balansetrening og råd", href: "/ovelsesbibliotek/balanse-rad/", sub: true, description: "Balansetrening stående, Gradvis eksponering, Gode vaner, Fallforebygging" },
     ],
   },
   {
@@ -90,6 +98,7 @@ export const topLevelLinks: { label: string; href: string }[] = [
 // den filen. En faktisk build ser alltid kun publiserte dokumenter.
 export async function getNavigationTabs(): Promise<NavTab[]> {
   const tabs = navigationTabs.map((tab) => ({ ...tab, items: [...tab.items] }));
+  await addExerciseNames(tabs);
   const svimmelhetTab = tabs.find((t) => t.label === "Svimmelhet");
   if (!svimmelhetTab) return tabs;
 
@@ -121,4 +130,43 @@ export async function getNavigationTabs(): Promise<NavTab[]> {
   }
 
   return tabs;
+}
+
+
+// Statiske øvelsessider som ikke er Sanity-dokumenter, per gruppe-slug.
+const STATIC_EXERCISE_NAMES: Record<string, string[]> = {
+  "vestibular-rehab": ["Visuell tilvenning"],
+};
+
+// Fyller beskrivelsen under hver øvelsesgruppe i «Hjelp deg selv» med navnene
+// på de publiserte øvelsene, så menyen alltid viser hva som finnes. Høyre- og
+// venstre-varianter slås sammen til ett navn («Epley-manøver – høyre» →
+// «Epley-manøver»). Feiler Sanity, beholdes reservetekstene over.
+async function addExerciseNames(tabs: NavTab[]) {
+  const tab = tabs.find((t) => t.label === "Hjelp deg selv");
+  if (!tab) return;
+  try {
+    const exercises: { title: string; group: string }[] = await svimmelhetPreviewClient.fetch(
+      `*[_type == "exercise" && defined(slug.current)] | order(order asc){
+        title, "group": coalesce(category->slug.current, habitueringSeksjon)
+      }`,
+    );
+    const names: Record<string, string[]> = {};
+    for (const ex of exercises) {
+      if (!ex.group || !ex.title) continue;
+      const name = ex.title.replace(/\s+[–-]\s+(høyre|venstre)$/i, "").trim();
+      (names[ex.group] ??= []).includes(name) || names[ex.group].push(name);
+    }
+    for (const [group, extra] of Object.entries(STATIC_EXERCISE_NAMES)) {
+      for (const n of extra) (names[group] ??= []).includes(n) || names[group].push(n);
+    }
+    tab.items = tab.items.map((item) => {
+      if (item.kind !== "link" || !item.sub) return item;
+      const group = item.href.match(/^\/ovelsesbibliotek\/([^/]+)\/$/)?.[1];
+      const list = group ? names[group] : undefined;
+      return list?.length ? { ...item, description: list.join(", ") } : item;
+    });
+  } catch (error) {
+    console.warn("[navigation] Kunne ikke hente øvelsesnavn fra Sanity:", error);
+  }
 }
