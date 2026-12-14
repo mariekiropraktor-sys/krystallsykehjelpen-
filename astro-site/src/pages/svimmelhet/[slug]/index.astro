@@ -115,6 +115,13 @@ const faqLd = diagnosis?.faq?.length && {
 };
 
 const heroImageUrl = diagnosis ? urlForImage(diagnosis.heroImage, 1000) : undefined;
+
+// Statiske øvelsessider (ikke Sanity-dokumenter) som vises i «Dette kan du
+// gjøre selv» på utvalgte diagnosesider, under øvelsen som er valgt i Sanity.
+const EXTRA_EXERCISES: Record<string, { title: string; href: string }[]> = {
+  pppd: [{ title: "Visuell tilvenning", href: "/ovelsesbibliotek/vestibular-rehab/visuell-tilvenning/" }],
+};
+const extraExercises = EXTRA_EXERCISES[diagnosis?.slug ?? slug] ?? [];
 ---
 
 <Layout
@@ -304,12 +311,23 @@ const heroImageUrl = diagnosis ? urlForImage(diagnosis.heroImage, 1000) : undefi
                 </ul>
               ) : null}
             </div>
-            {diagnosis.featuredExercise && exerciseHref(diagnosis.featuredExercise) && (
-              <a href={exerciseHref(diagnosis.featuredExercise)} class="exercise-link-card">
-                <span class="eyebrow">Øvelse</span>
-                <h3>{diagnosis.featuredExercise.title}</h3>
-                <span class="text-link">Se øvelsen →</span>
-              </a>
+            {((diagnosis.featuredExercise && exerciseHref(diagnosis.featuredExercise)) || extraExercises.length > 0) && (
+              <div class="exercise-link-stack">
+                {diagnosis.featuredExercise && exerciseHref(diagnosis.featuredExercise) && (
+                  <a href={exerciseHref(diagnosis.featuredExercise)} class="exercise-link-card">
+                    <span class="eyebrow">Øvelse</span>
+                    <h3>{diagnosis.featuredExercise.title}</h3>
+                    <span class="text-link">Se øvelsen →</span>
+                  </a>
+                )}
+                {extraExercises.map((ex) => (
+                  <a href={ex.href} class="exercise-link-card">
+                    <span class="eyebrow">Øvelse</span>
+                    <h3>{ex.title}</h3>
+                    <span class="text-link">Se øvelsen →</span>
+                  </a>
+                ))}
+              </div>
             )}
           </div>
         </section>
@@ -534,4 +552,5 @@ const heroImageUrl = diagnosis ? urlForImage(diagnosis.heroImage, 1000) : undefi
   .final-cta p { max-width: 58ch; margin: 0 auto 26px; color: var(--ink-soft); }
 
   .not-found { padding: 100px 24px; text-align: center; }
+  .exercise-link-stack { display: grid; gap: 16px; }
 </style>
