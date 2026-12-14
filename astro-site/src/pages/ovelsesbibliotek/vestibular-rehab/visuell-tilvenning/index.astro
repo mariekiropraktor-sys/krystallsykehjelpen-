@@ -78,6 +78,10 @@ const faqLd = {
 const pageLd = {
   "@context": "https://schema.org",
   "@type": "MedicalWebPage",
+  citation: [
+    "Pavlou M, Bronstein AM, Davies RA. Randomized trial of supervised versus unsupervised optokinetic exercise in persons with peripheral vestibular disorders. Neurorehabil Neural Repair. 2013;27(3):208-18. doi:10.1177/1545968312461715",
+    "Choi SY et al. Effect of vestibular exercise and optokinetic stimulation using virtual reality in persistent postural-perceptual dizziness. Sci Rep. 2021. PMID: 34262120",
+  ],
   name: "Visuell tilvenning: trening mot svimmelhet fra synsinntrykk",
   url,
   inLanguage: "nb-NO",
@@ -134,6 +138,24 @@ const pageLd = {
 </section>
 
 <section class="white">
+  <div class="c prose">
+    <span class="eyebrow">Om visuell svimmelhet</span>
+    <h2>Svimmel i butikken eller foran skjermen?</h2>
+    <p>Mange med svimmelhet blir verre i butikken, i trafikken, blant mange mennesker, foran skjermer eller av mønstrete gulv. Dette kalles visuell svimmelhet, eller visuelt utløst svimmelhet. Det er vanlig ved <a href="/svimmelhet/pppd/">PPPD</a>, etter betennelse på balansenerven og andre skader på balanseorganet, ved <a href="/svimmelhet/vestibulaer-migrene/">vestibulær migrene</a> og noen ganger som <a href="/blogg/restsvimmelhet-etter-krystallsyke/">restsvimmelhet etter krystallsyke</a>.</p>
+
+    <h3>Hvorfor skjer det?</h3>
+    <p>Balansen bygger på tre kilder: balanseorganet i det indre øret, synet og følesansen i kroppen. Når balanseorganet har gitt upålitelige signaler en tid, begynner hjernen å stole mer på synet. Da kan bevegelse rundt deg bli tolket som at du selv beveger deg, og du kjenner deg svimmel, ustø eller uvel.</p>
+
+    <h3>Hva er optokinetisk trening?</h3>
+    <p>Optokinetisk betyr bevegelse i synsfeltet. Øvelsen utsetter deg for kontrollert bevegelse, med striper eller prikker som glir forbi, i en dose du tåler. Gjentatt over uker lærer hjernen at bevegelsen er ufarlig, og reaksjonen blir mindre. Det kalles habituering eller tilvenning. Treningen er som regel én del av et større program med <a href="/ovelsesbibliotek/vestibular-rehab/">øvelser for balanse og blikkstabilisering</a>.</p>
+
+    <h3>Hva sier forskningen?</h3>
+    <p>Britiske studier har vist at vestibulær rehabilitering med optokinetisk trening kan bedre visuell svimmelhet og gangfunksjon. I en randomisert studie ble deltakerne omtrent like mye bedre enten de trente med en avansert rotasjonsmaskin eller med en vanlig video. Men langt flere falt fra når de trente helt på egen hånd uten oppfølging. En koreansk studie av pasienter med PPPD fant at øvelsene hjalp, og at de med mest visuell svimmelhet bedret seg mest. Forskerne mente derfor at hvor mye synsbelastning man får, bør tilpasses hvor plaget man er.</p>
+    <p class="src">Kilder: <a href="https://doi.org/10.1177/1545968312461715" rel="noopener">Pavlou og medarbeidere, Neurorehabilitation and Neural Repair 2013</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8280184/" rel="noopener">Choi og medarbeidere, Scientific Reports 2021</a></p>
+  </div>
+</section>
+
+<section class="white tight">
   <div class="c">
     <span class="eyebrow">Før du begynner</span>
     <h2>Passer øvelsen for deg?</h2>
@@ -571,6 +593,11 @@ const pageLd = {
 .vt .links{display:flex;gap:18px;flex-wrap:wrap}
 .vt .links a{color:var(--accent);font-weight:700;text-decoration:none}
 .vt section.tight{padding-top:0}
+.vt .prose{max-width:760px}
+.vt .prose h3{font-size:1.3rem;margin:30px 0 8px}
+.vt .prose p+p{margin-top:14px}
+.vt .prose a{color:var(--accent);text-underline-offset:3px}
+.vt .prose .src{font-size:14px}
 .vt .hist{font-size:15px;color:var(--ink-soft);line-height:1.7}
 .vt .tbox.focus{position:fixed;inset:0;z-index:1000;border-radius:0}
 .vt .tbox.focus .stage{aspect-ratio:auto;max-height:none;height:100%;min-height:0}
