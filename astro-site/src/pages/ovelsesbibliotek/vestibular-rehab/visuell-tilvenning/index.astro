@@ -41,6 +41,23 @@ const ladder = [
   { lvl: "Nivå 7–10", txt: "Stående, lengre økter, også snurr", w: 85 },
 ];
 
+// Forsidebildet: et stillestående utsnitt av prikkmønsteret fra treneren.
+// Bevisst uten animasjon – mange som leser siden er sensitive for bevegelse.
+// Fast frø, så bildet blir likt ved hver bygging. Ingen prikker rett rundt
+// det faste punktet i midten.
+const heroDots = (() => {
+  const pal = ["#1e4c96", "#256478", "#5fc1d6", "#1e4c96", "#5fc1d6"];
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const out: { x: string; y: string; r: string; c: string }[] = [];
+  for (let i = 0; i < 150; i++) {
+    const x = rnd() * 600, y = rnd() * 450, r = 5 + rnd() * 12, c = pal[Math.floor(rnd() * pal.length)];
+    if (Math.hypot(x - 300, y - 225) < 34 + r) continue;
+    out.push({ x: x.toFixed(1), y: y.toFixed(1), r: r.toFixed(1), c });
+  }
+  return out;
+})();
+
 const breadcrumbLd = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -84,12 +101,29 @@ const pageLd = {
   <div class="c">
     <nav class="crumbs"><a href="/ovelsesbibliotek/">Øvelsesbibliotek</a> / <a href="/ovelsesbibliotek/vestibular-rehab/">Vestibulær rehabilitering</a> / Visuell tilvenning</nav>
     <div class="hgrid">
-      <div>
+      <div class="htext">
         <span class="eyebrow">Habituering</span>
         <h1>Visuell tilvenning</h1>
         <p class="lead">Blir du svimmel i butikken, i trafikken eller når du scroller på mobilen? Med striper og prikker i bevegelse kan du trene hjernen til å tåle travle synsinntrykk, litt og litt.</p>
         <a class="btn" href="#trening">Gå til treningen ↓</a>
       </div>
+      <figure class="hpic" aria-hidden="true">
+        <svg viewBox="0 0 600 450" role="presentation" focusable="false">
+          <defs>
+            <radialGradient id="vtFade" cx="50%" cy="50%" r="62%">
+              <stop offset="55%" stop-color="#fff" stop-opacity="1" />
+              <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+            </radialGradient>
+            <mask id="vtMask"><rect width="600" height="450" fill="url(#vtFade)" /></mask>
+          </defs>
+          <rect width="600" height="450" fill="#f6f0e4" />
+          <g mask="url(#vtMask)">
+            {heroDots.map((d) => <circle cx={d.x} cy={d.y} r={d.r} fill={d.c} />)}
+          </g>
+          <circle cx="300" cy="225" r="13" fill="#fff" />
+          <circle cx="300" cy="225" r="8" fill="#5fc1d6" />
+        </svg>
+      </figure>
       <div class="facts">
         <div><b>1–2</b><span>minutter per runde</span></div>
         <div><b>Sittende</b><span>er der alle starter</span></div>
@@ -435,13 +469,15 @@ const pageLd = {
 .vt .hero{background:linear-gradient(var(--beige),var(--sky));padding:56px 0 64px}
 .vt .crumbs{font-size:13.5px;color:var(--muted);margin-bottom:24px}
 .vt .crumbs a{color:var(--navy-2);font-weight:600;text-decoration:none}
-.vt .hgrid{display:grid;gap:28px}
+.vt .hgrid{display:grid;gap:24px}
+.vt .hpic{margin:0;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);background:#f6f0e4}
+.vt .hpic svg{display:block;width:100%;height:auto}
 .vt .hero .lead{margin:18px 0 26px;max-width:620px}
-.vt .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-self:end}
+.vt .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .vt .facts div{background:var(--white);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
 .vt .facts b{display:block;font-family:var(--font-display);font-size:clamp(20px,3vw,26px);font-weight:600}
 .vt .facts span{display:block;color:var(--ink-soft);font-size:13.5px;line-height:1.35}
-@media(min-width:900px){.vt .hgrid{grid-template-columns:1.3fr 1fr;align-items:end}}
+@media(min-width:900px){.vt .hgrid{grid-template-columns:1.15fr 1fr;align-items:center;column-gap:48px}.vt .hpic{grid-column:2;grid-row:1/span 2}.vt .facts{grid-column:1;grid-row:2;align-self:start}}
 
 .vt .two{display:grid;gap:20px}
 @media(min-width:860px){.vt .two{grid-template-columns:1fr 1fr}}
