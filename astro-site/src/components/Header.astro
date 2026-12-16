@@ -165,10 +165,11 @@ const activeTabIndex = navigationTabs.findIndex((tab) =>
 </script>
 
 <style>
-  /* Marineblå topp med hvit logotekst (des. 2026, etter skisse fra ChatGPT). */
+  /* Lys topp med marineblå logotekst (16. des. 2026: marineblått ble for tungt). */
   .site-header {
-    background: var(--navy);
-    box-shadow: 0 4px 16px rgba(14, 38, 80, 0.18);
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 12px rgba(14, 38, 80, 0.06);
     position: sticky;
     top: 0;
     z-index: 50;
@@ -193,21 +194,17 @@ const activeTabIndex = navigationTabs.findIndex((tab) =>
     min-width: 0;
   }
 
-  /* Logoen står på en hvit, rund plate, så den blå ringen ikke forsvinner mot marineblått. */
-  .logo picture {
-    display: flex; flex-shrink: 0; background: #fff; border-radius: 50%; padding: 3px;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.18);
-  }
+  .logo picture { display: flex; flex-shrink: 0; }
   .logo-icon { width: 56px; height: 56px; flex-shrink: 0; }
   .logo-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
-  .logo-title { font-family: var(--font-display); font-size: 1.3rem; color: #fff; font-weight: 600; white-space: nowrap; }
-  .logo-tagline { font-size: 0.66rem; color: rgba(255, 255, 255, 0.85); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; margin-top: 3px; }
+  .logo-title { font-family: var(--font-display); font-size: 1.3rem; color: var(--navy); font-weight: 600; white-space: nowrap; }
+  .logo-tagline { font-size: 0.66rem; color: var(--accent); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; margin-top: 3px; }
 
   .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .btn-nav { padding: 9px 18px; font-size: 0.86rem; }
 
-  .btn-ghost { background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.8); color: #fff; }
-  .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); border-color: #fff; }
+  .btn-ghost { background: transparent; border: 1.5px solid var(--navy); color: var(--navy); }
+  .btn-ghost:hover { background: var(--sky); }
 
   @media (max-width: 768px) {
     /* På mobil tar fanelinjen nederst seg av «Få hjelp», så toppen får plass til logoteksten. */
@@ -241,9 +238,9 @@ const activeTabIndex = navigationTabs.findIndex((tab) =>
     font: inherit;
   }
   .hamburger:hover { border-color: var(--navy-2); }
-  .site-header .hamburger { background: transparent; border-color: transparent; color: #fff; width: 44px; height: 44px; }
+  .site-header .hamburger { background: transparent; border-color: transparent; color: var(--navy); width: 44px; height: 44px; }
   .site-header .hamburger svg { width: 26px; height: 26px; }
-  .site-header .hamburger:hover { border-color: rgba(255, 255, 255, 0.5); }
+  .site-header .hamburger:hover { border-color: var(--line); }
 
   /* MENYPANEL */
   .menu-backdrop {

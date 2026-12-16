@@ -437,9 +437,9 @@ Terapeut-katalog med flere behandlere, AI-assistent-integrasjon, og
 flerspråklig støtte. Ikke bygg dette med mindre Marie eksplisitt ber om det —
 fokuser på kjernesiden.
 
-## Ny forside og marineblå topp (des. 2026, gren `ny-forside`)
+## Ny forside og lys topp (des. 2026, gren `ny-forside`)
 Etter en skisse fra ChatGPT som Marie likte:
-- **Toppen (Header.astro)** er marineblå med hvit logotekst og slagordet «Svimmelhet · Krystallsyke · Balanse». «Få hjelp»-knappen skjules på mobil.
+- **Toppen (Header.astro)** er hvit med marineblå logotekst og slagordet «Svimmelhet · Krystallsyke · Balanse» (16. des. 2026: marineblått var for tungt). «Få hjelp»-knappen skjules på mobil.
 - **Forsiden:** hero med tekst + søk til venstre og øret (de tre lagene) til høyre; på mobil står øret oppe i høyre hjørne. Under: fire snarveifliser
   (Jeg er svimmel → /svimmelhet/, Er det krystallsyke? → /svimmelhet/krystallsyke/, Øvelser hjemme → /ovelsesbibliotek/, Finn behandler → /finn-behandler/), annenhver lyseblå (#dcebf8) og varm sand (#f2e6d3),
   et «Møt Marie»-kort og «Hvordan vil du få hjelp?» (klinikk → /fa-hjelp/, video → /tjenester/videokonsultasjon/, hjemmebesøk → /tjenester/hjemmebesok/). Resten av forsiden er som før.
