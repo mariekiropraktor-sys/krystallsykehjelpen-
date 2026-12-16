@@ -1,6 +1,7 @@
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import MobilFaner from "../components/MobilFaner.astro";
 import BestillValg from "../components/BestillValg.astro";
 import MarieStripe from "../components/MarieStripe.astro";
 import "../styles/global.css";
@@ -70,6 +71,7 @@ const ogImage = new URL(image ?? DEFAULT_OG_IMAGE, Astro.site).href;
   </main>
   {!hideMarie && <MarieStripe bg={marieBg} />}
   <Footer />
+  <MobilFaner />
   <BestillValg />
   <Analytics />
   <script>

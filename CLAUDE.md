@@ -436,3 +436,11 @@ Studio finnes nå to steder, med samme innhold (samme prosjekt/dataset):
 Terapeut-katalog med flere behandlere, AI-assistent-integrasjon, og
 flerspråklig støtte. Ikke bygg dette med mindre Marie eksplisitt ber om det —
 fokuser på kjernesiden.
+
+## Ny forside og marineblå topp (des. 2026, gren `ny-forside`)
+Etter en skisse fra ChatGPT som Marie likte:
+- **Toppen (Header.astro)** er marineblå med hvit logotekst og slagordet «Svimmelhet · Krystallsyke · Balanse». «Få hjelp»-knappen skjules på mobil.
+- **Forsiden:** hero med tekst + søk til venstre og øret (de tre lagene) til høyre; på mobil står øret oppe i høyre hjørne. Under: fire snarveifliser
+  (Jeg er svimmel → /svimmelhet/, Finn behandling → /fa-hjelp/, Øvelser hjemme → /ovelsesbibliotek/, Finn behandler → /finn-behandler/), annenhver lyseblå (#dcebf8) og varm sand (#f2e6d3),
+  et «Møt Marie»-kort og «Hvordan vil du få hjelp?» (klinikk → /fa-hjelp/, video → /tjenester/videokonsultasjon/, hjemmebesøk → /tjenester/hjemmebesok/). Resten av forsiden er som før.
+- **Fanelinje nederst på mobil** (`components/MobilFaner.astro`, lagt inn i Layout): Hjem, Symptomer, Øvelser, Behandling, Søk. Kun under 860 px; body får luft nederst.

@@ -56,7 +56,7 @@ const journeyCards = [
   activePath="/"
   hideMarie
 >
-  <!-- 1. Hero – logo sentrert, minimalistisk -->
+  <!-- 1. Hero – tekst og søk til venstre, øret til høyre (på mobil oppe i hjørnet) -->
   <section class="hero">
     <div class="container hero-inner">
       <!-- Illustrasjonen er delt i tre lag (bokeh, prikkring, labyrint) som
@@ -78,42 +78,73 @@ const journeyCards = [
         />
       </div>
       <div class="hero-text">
-        <span class="eyebrow">Krystallsyke og svimmelhet</span>
-        <h1>Trygg kunnskap når verden <em>plutselig snurrer</em></h1>
+        <h1>Trygg kunnskap når verden plutselig snurrer</h1>
         <p class="lead">Forstå svimmelheten din. Finn riktig behandling, øvelser og hjelp fra fagpersoner.</p>
-        <div class="hero-ctas">
-          <a href="/svimmelhet/" class="btn hero-btn-primary">Jeg er svimmel</a>
-          <a href="/fa-hjelp/" class="btn hero-btn-secondary">Finn behandling</a>
-        </div>
-      </div>
-    </div>
-    <svg class="hero-wave" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,40 C260,150 520,150 760,80 C1000,10 1220,0 1440,60 L1440,140 L0,140 Z" fill="#ffffff" />
-    </svg>
-  </section>
-
-  <!-- 1b. Søk + faglig ansvarlig (flyttet ut av heroen) -->
-  <section class="hero-trust" aria-label="Søk og faglig ansvarlig">
-    <div class="container hero-trust-inner">
-      <div class="hero-trust-search">
-        <label class="hero-trust-label" for="hero-sok">Søk i kunnskapsbasen</label>
-        <form class="search-box" action="/sok/" method="get" role="search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-          <input id="hero-sok" type="text" name="q" placeholder="Symptom, diagnose eller øvelse" />
+        <form class="search-box hero-search" action="/sok/" method="get" role="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+          <label for="hero-sok" class="visually-hidden">Søk i kunnskapsbasen</label>
+          <input id="hero-sok" type="text" name="q" placeholder="Søk etter symptomer, behandling eller øvelser" />
           <button type="submit" class="search-btn">Søk</button>
         </form>
       </div>
-      <a href={MARIE_URL} class="hero-byline">
+    </div>
+  </section>
+
+  <!-- 1b. Snarveier – fire store fliser, annenhver lyseblå og varm sand -->
+  <section class="snarveier" aria-label="Snarveier">
+    <div class="container">
+      <div class="snarvei-grid">
+        <a href="/svimmelhet/" class="snarvei snarvei--bla">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M24 24c0-2 2-3 3.5-2.2 2.5 1.3 2 5.4-1 6.6-4 1.6-8.5-1.4-8.7-5.8-.3-5.6 5-9.6 10.5-8.6 6.5 1.2 10 8.2 7.3 14.3-3 6.9-11.5 9.6-18.3 6.2C9.8 31.2 7 22.6 11 15.6" /></svg>
+          <span>Jeg er svimmel</span>
+          <svg class="pil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18" /></svg>
+        </a>
+        <a href="/fa-hjelp/" class="snarvei snarvei--sand">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="14" width="34" height="26" rx="4" /><path d="M18 14v-4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4M24 21v12M18 27h12" /></svg>
+          <span>Finn behandling</span>
+          <svg class="pil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18" /></svg>
+        </a>
+        <a href="/ovelsesbibliotek/" class="snarvei snarvei--sand">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="31" cy="8" r="4" /><path d="M28 15l-6 10 7 6v11M22 25l-8 4-4 11M28 15l8 7 6-2" /></svg>
+          <span>Øvelser hjemme</span>
+          <svg class="pil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18" /></svg>
+        </a>
+        <a href="/finn-behandler/" class="snarvei snarvei--bla">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="14" r="7" /><path d="M10 42v-6a10 10 0 0 1 10-10h8a10 10 0 0 1 10 10v6M17 27v6a3 3 0 0 0 6 0M33 27v4" /><circle cx="33" cy="34" r="3" /></svg>
+          <span>Finn behandler</span>
+          <svg class="pil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18" /></svg>
+        </a>
+      </div>
+
+      <!-- Møt Marie – faglig ansvarlig -->
+      <a href={MARIE_URL} class="mot-marie">
         <picture>
           <source srcset="/marie-hermansen-240.webp" type="image/webp" />
-          <img src="/marie-hermansen-240.jpg" alt="" width="88" height="88" loading="lazy" class="hero-byline-photo" />
+          <img src="/marie-hermansen-240.jpg" alt="" width="120" height="120" loading="lazy" class="mot-marie-foto" />
         </picture>
-        <span>
-          <span class="hero-byline-name">Marie Hermansen, kiropraktor</span>
-          Særlig kompetanse innen krystallsyke og svimmelhet
-          <span class="hero-byline-more">Møt Marie →</span>
+        <span class="mot-marie-tekst">
+          <span class="mot-marie-navn">Møt Marie</span>
+          Kiropraktor med særlig kompetanse innen krystallsyke og svimmelhet.
         </span>
+        <svg class="pil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18" /></svg>
       </a>
+
+      <!-- Hvordan vil du få hjelp? – de tre konsultasjonstypene -->
+      <h2 class="hjelp-tittel">Hvordan vil du få hjelp?</h2>
+      <div class="hjelp-grid">
+        <a href="/fa-hjelp/" class="hjelp-flis">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="10" width="34" height="31" rx="4" /><path d="M7 19h34M16 6v8M32 6v8" /><circle cx="17" cy="27" r="1.4" fill="currentColor" /><circle cx="24" cy="27" r="1.4" fill="currentColor" /><circle cx="31" cy="27" r="1.4" fill="currentColor" /><circle cx="17" cy="34" r="1.4" fill="currentColor" /><circle cx="24" cy="34" r="1.4" fill="currentColor" /></svg>
+          <span>Time på klinikken</span>
+        </a>
+        <a href="/tjenester/videokonsultasjon/" class="hjelp-flis">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="9" width="32" height="23" rx="3" /><path d="M4 38h40" /><circle cx="24" cy="18" r="4" /><path d="M17 29a7 7 0 0 1 14 0" /></svg>
+          <span>Videokonsultasjon</span>
+        </a>
+        <a href="/tjenester/hjemmebesok/" class="hjelp-flis">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22L24 7l18 15" /><path d="M11 18v22h26V18" /><path d="M20 40V29h8v11" /></svg>
+          <span>Hjemmebesøk</span>
+        </a>
+      </div>
     </div>
   </section>
 
@@ -280,12 +311,17 @@ const journeyCards = [
 
 <style>
   /* ---------- Hero ---------- */
-  /* Hero: tekst til venstre og illustrasjon til høyre på desktop;
-     under 860 px står illustrasjonen sentrert over teksten. */
-  .hero { background: var(--beige); padding: 64px 0 120px; position: relative; overflow: hidden; }
-  .hero-inner { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+  /* Varm sand som glir over i lys himmelblå bak øret (som i skissen fra ChatGPT). */
+  .hero {
+    --varm: #f6efe4; --varm-2: #f1e6d4; --himmel: #dceaf8;
+    background:
+      radial-gradient(60% 80% at 82% 40%, var(--himmel) 0%, rgba(220, 234, 248, 0) 70%),
+      linear-gradient(180deg, var(--varm) 0%, #fbf8f2 100%);
+    padding: 56px 0 40px; position: relative; overflow: hidden;
+  }
+  .hero-inner { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
   .hero-text { min-width: 0; position: relative; z-index: 1; }
-  .hero-art { display: block; justify-self: center; width: 100%; max-width: 440px; position: relative; z-index: 1; }
+  .hero-art { display: block; justify-self: center; width: 100%; max-width: 420px; position: relative; z-index: 0; order: 2; }
   /* Lagdelt illustrasjon: alle tre lag har samme lerret (900×881) og ligger oppå hverandre. */
   .hero-art { aspect-ratio: 900 / 881; }
   .hero-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -293,70 +329,79 @@ const journeyCards = [
   .hero-layer-ring { transform-origin: 50.9% 52.44%; }
   .hero-layer-lab { transform-origin: 52% 54%; }
   .hero-layer, .hero-art { will-change: transform; }
-  @media (max-width: 860px) {
-    .hero { text-align: center; }
-    .hero-inner { grid-template-columns: 1fr; gap: 28px; max-width: 760px; }
-    .hero-art { order: -1; max-width: 260px; }
-    .hero-text .lead { margin-left: auto; margin-right: auto; }
-    .hero-ctas { justify-content: center; }
-  }
-  .eyebrow { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 16px; display: inline-block; }
   .hero h1 {
-    color: var(--navy-deep); font-weight: 500; font-size: clamp(2.1rem, 4.2vw, 3.25rem);
-    line-height: 1.08; letter-spacing: -0.015em; margin: 0 0 22px; text-wrap: balance;
+    color: var(--navy-deep); font-weight: 600; font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+    line-height: 1.06; letter-spacing: -0.015em; margin: 0 0 18px; text-wrap: balance;
   }
-  /* Kursiv i petrol (Fjord-paletten). */
-  .hero h1 em { font-style: italic; font-weight: 400; color: var(--accent); }
-  .lead { font-size: 1.12rem; line-height: 1.6; color: var(--ink-soft); max-width: 44ch; margin: 0 0 40px; text-wrap: balance; }
-  .hero-wave { position: absolute; bottom: -2px; left: 0; width: 100%; height: 100px; line-height: 0; }
+  .lead { font-size: 1.12rem; line-height: 1.55; color: var(--ink); max-width: 44ch; margin: 0 0 28px; text-wrap: pretty; }
+  .hero-search { max-width: 560px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
-  .hero-btn-primary { background: var(--navy); color: #fff; }
-  .hero-btn-primary:hover { background: var(--navy-deep); box-shadow: 0 6px 18px rgba(22, 56, 117, 0.25); }
-  .hero-btn-secondary { background: transparent; color: var(--navy); border: 1.5px solid rgba(22, 56, 117, 0.6); }
-  .hero-btn-secondary:hover { border-color: var(--navy); background: rgba(255, 255, 255, 0.5); }
-  .hero-ctas .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-
-  @media (max-width: 640px) {
-    .hero { padding: 44px 0 76px; }
-    .hero-inner { gap: 24px; }
-    .hero-art { max-width: 190px; }
-    .eyebrow { font-size: 0.7rem; margin-bottom: 14px; }
-    .hero h1 { font-size: 1.95rem; margin-bottom: 18px; }
-    .lead { font-size: 1rem; margin-bottom: 32px; }
-    .hero-wave { height: 56px; }
-    /* Knappene side om side på mobil, så heroen holdes lav. */
-    .hero-ctas { flex-wrap: nowrap; width: 100%; gap: 10px; }
-    .hero-ctas .btn { flex: 1; padding-left: 12px; padding-right: 12px; justify-content: center; text-align: center; }
+  /* Mobil: øret oppe til høyre, teksten til venstre og delvis over det. */
+  @media (max-width: 860px) {
+    .hero { padding: 28px 0 28px; }
+    .hero-inner { display: block; position: relative; }
+    .hero-art { position: absolute; top: -6px; right: -34px; width: 58%; max-width: 280px; }
+    .hero h1 { font-size: clamp(2rem, 8.4vw, 2.6rem); max-width: 62%; margin-bottom: 14px; }
+    .lead { font-size: 1rem; max-width: 66%; margin-bottom: 22px; }
+    .hero-search { max-width: none; position: relative; z-index: 1; }
+  }
+  @media (max-width: 400px) {
+    .hero h1 { max-width: 66%; }
+    .lead { max-width: 72%; }
   }
 
-  /* ---------- Søk + faglig ansvarlig ---------- */
-  .hero-trust { background: var(--paper); padding: 48px 0 0; }
-  .hero-trust-inner { max-width: 960px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: end; }
-  .hero-trust-search { min-width: 0; }
-  .hero-trust-label {
-    display: block; font-size: 0.92rem; letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--navy); font-weight: 700; margin-bottom: 16px;
+  /* ---------- Snarveier, Møt Marie og hjelpetyper ---------- */
+  .snarveier { background: #fbf8f2; padding: 8px 0 72px; }
+  .snarvei-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .snarvei {
+    display: flex; align-items: center; gap: 14px; min-height: 96px; padding: 18px 18px 18px 20px;
+    border-radius: 16px; text-decoration: none; color: var(--navy-deep);
+    font-weight: 700; font-size: 1.12rem; line-height: 1.2;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
-  /* Marie som et eget kort, så det ikke svever i luften. */
-  .hero-byline {
-    display: flex; align-items: center; gap: 16px; text-decoration: none; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.45;
-    background: var(--sky); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px 16px 16px;
-    box-shadow: 0 8px 24px rgba(22, 56, 117, 0.06); transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  .snarvei > svg:first-child { width: 44px; height: 44px; flex: none; }
+  .snarvei span { flex: 1; text-wrap: balance; }
+  .snarvei:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(22, 56, 117, 0.1); }
+  .snarvei:focus-visible, .mot-marie:focus-visible, .hjelp-flis:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .snarvei--bla { background: #dcebf8; }
+  .snarvei--sand { background: #f2e6d3; }
+  .pil { width: 20px; height: 20px; flex: none; color: var(--navy-deep); }
+  @media (max-width: 860px) { .snarvei-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+  @media (max-width: 400px) {
+    .snarvei { gap: 10px; padding: 14px 12px 14px 14px; font-size: 1rem; min-height: 84px; }
+    .snarvei > svg:first-child { width: 36px; height: 36px; }
   }
-  .hero-byline:hover { border-color: var(--navy-2); box-shadow: 0 12px 28px rgba(22, 56, 117, 0.1); }
-  .hero-byline:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-  .hero-byline picture { flex-shrink: 0; }
-  .hero-byline-photo { display: block; width: 88px; height: 88px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 12px rgba(22, 56, 117, 0.12); }
-  .hero-byline-name { display: block; font-family: var(--font-display); font-size: 1.08rem; font-weight: 500; color: var(--navy); }
-  .hero-byline-more { display: block; margin-top: 2px; color: var(--navy-2); font-weight: 600; font-size: 0.86rem; }
-  .hero-byline:hover .hero-byline-more { text-decoration: underline; }
 
-  @media (max-width: 640px) {
-    .hero-trust { padding: 36px 0 0; }
-    .hero-trust-inner { grid-template-columns: 1fr; gap: 44px; }
-    .hero-byline-photo { width: 72px; height: 72px; }
+  .mot-marie {
+    display: flex; align-items: center; gap: 20px; margin-top: 18px; padding: 16px 22px 16px 16px;
+    background: #fff; border-radius: 18px; text-decoration: none; color: var(--ink-soft);
+    font-size: 1rem; line-height: 1.45; box-shadow: 0 10px 28px rgba(22, 56, 117, 0.07);
+    transition: box-shadow 0.2s ease;
   }
+  .mot-marie:hover { box-shadow: 0 14px 32px rgba(22, 56, 117, 0.12); }
+  .mot-marie picture { flex: none; padding-right: 20px; border-right: 1px solid var(--line); }
+  .mot-marie-foto { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+  .mot-marie-tekst { flex: 1; min-width: 0; }
+  .mot-marie-navn { display: block; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; color: var(--navy-deep); margin-bottom: 2px; }
+  @media (max-width: 400px) {
+    .mot-marie { gap: 14px; }
+    .mot-marie picture { padding-right: 14px; }
+    .mot-marie-foto { width: 76px; height: 76px; }
+    .mot-marie-navn { font-size: 1.3rem; }
+  }
+
+  .hjelp-tittel { margin: 48px 0 18px; color: var(--navy-deep); }
+  .hjelp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .hjelp-flis {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    min-height: 120px; padding: 18px 10px; background: #fff; border-radius: 16px; text-decoration: none;
+    color: var(--navy-deep); font-weight: 700; font-size: 1.02rem; line-height: 1.2; text-align: center;
+    box-shadow: 0 8px 22px rgba(22, 56, 117, 0.07); transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .hjelp-flis svg { width: 44px; height: 44px; color: var(--navy); }
+  .hjelp-flis:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(22, 56, 117, 0.12); }
+  @media (max-width: 400px) { .hjelp-flis { font-size: 0.9rem; gap: 8px; } .hjelp-flis svg { width: 38px; height: 38px; } }
 
   .search-box {
     display: flex; align-items: center; gap: 10px; background: #fff;
