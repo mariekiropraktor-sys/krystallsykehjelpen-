@@ -443,6 +443,6 @@ Etter en skisse fra ChatGPT som Marie likte:
 - **Forsiden:** hero med tekst + søk til venstre og øret (de tre lagene) til høyre; på mobil står øret oppe i høyre hjørne. Under: fire snarveifliser
   (Jeg er svimmel → /svimmelhet/, Er det krystallsyke? → /svimmelhet/krystallsyke/, Øvelser hjemme → /ovelsesbibliotek/, Finn behandler → /finn-behandler/), annenhver lyseblå (#dcebf8) og varm sand (#f2e6d3),
   et «Møt Marie»-kort og «Hvordan vil du få hjelp?» (klinikk → /fa-hjelp/, video → /tjenester/videokonsultasjon/, hjemmebesøk → /tjenester/hjemmebesok/). Resten av forsiden er som før.
-- **Fanelinje nederst på mobil** (`components/MobilFaner.astro`, lagt inn i Layout): Hjem, Symptomer, Øvelser, Behandling, Søk. Kun under 860 px; body får luft nederst.
+- **Fanelinje nederst på mobil** (`components/MobilFaner.astro`, lagt inn i Layout): Hjem, Symptomer, Øvelser, Behandling, Søk. Hvit med marineblå ikoner, aktiv fane lyseblå (#dcebf8). Kun under 860 px; body får luft nederst.
 - **Én vei til hvert sted (16. des. 2026):** bestilling ligger i «Hvordan vil du få hjelp?» og fanen Behandling, øvelser i snarveien og fanen Øvelser.
   «Hva kjenner du deg igjen i?» har bare konkrete søkespørsmål som peker til artikler (ikke til øvelser/bestilling), og «Se alle» finnes kun under «Siste artikler».
