@@ -26,6 +26,8 @@ function formatDate(dateString) {
 
 // «Hva kjenner du deg igjen i?» – kortene er skrevet med ordene folk faktisk
 // søker på, og lenker til publiserte artikler som svarer på søket.
+// Ingen av dem peker til steder som snarveiene eller fanelinjen allerede dekker
+// (øvelser, bestilling, finn behandler).
 const journeyCards = [
   {
     title: "Svimmel når du snur deg i sengen?",
@@ -33,9 +35,9 @@ const journeyCards = [
     href: "/blogg/svimmel-nar-du-snur-deg-i-sengen/",
   },
   {
-    title: "Øvelser du kan gjøre hjemme",
-    desc: "Epley, Semont, BBQ-rull og flere, med film og steg for steg.",
-    href: "/blogg/krystallsyke-5-ovelser-som-hjelper/",
+    title: "Har krystallsyken kommet tilbake?",
+    desc: "Hva tilbakefall betyr, mulige risikofaktorer og hva du kan gjøre.",
+    href: "/blogg/hvorfor-kommer-krystallsyken-tilbake/",
   },
   {
     title: "Fortsatt svimmel etter behandling?",
@@ -99,9 +101,9 @@ const journeyCards = [
           <span>Jeg er svimmel</span>
           <svg class="pil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18" /></svg>
         </a>
-        <a href="/fa-hjelp/" class="snarvei snarvei--sand">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="14" width="34" height="26" rx="4" /><path d="M18 14v-4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4M24 21v12M18 27h12" /></svg>
-          <span>Finn behandling</span>
+        <a href="/svimmelhet/krystallsyke/" class="snarvei snarvei--sand">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="17" /><path d="M19 19a5 5 0 1 1 7 4.6c-1.3.6-2 1.6-2 3V28" /><circle cx="24" cy="34" r="1.4" fill="currentColor" /></svg>
+          <span>Er det krystallsyke?</span>
           <svg class="pil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18" /></svg>
         </a>
         <a href="/ovelsesbibliotek/" class="snarvei snarvei--sand">
@@ -165,7 +167,6 @@ const journeyCards = [
           </a>
         ))}
       </div>
-      <p class="journey-more"><a href="/ovelsesbibliotek/" class="card-link">Se hele øvelsesbiblioteket →</a></p>
     </div>
   </section>
 
