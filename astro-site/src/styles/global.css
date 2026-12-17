@@ -215,8 +215,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .media-duo { margin-bottom: 28px; }
 .media-duo .media-cover { margin-bottom: 0; }
 @media (min-width: 720px) {
-  .exv-duo, .media-duo { grid-template-columns: auto minmax(0, 1fr); }
-  .exv-duo .vcover-wrap, .media-duo .vcover-wrap { --vcover-h: min(72vh, 540px); }
+  /* Fast bredde på filmkolonnen (stående film, 9:16). Safari regner ellers
+     «auto»-kolonnen til 0 når bredden bare kommer fra høyde + aspect-ratio,
+     og filmen forsvinner på PC/Mac (mobil har én kolonne og er upåvirket). */
+  .exv-duo, .media-duo { --duo-film-h: min(72vh, 540px); grid-template-columns: calc(var(--duo-film-h) * 9 / 16) minmax(0, 1fr); }
+  .exv-duo .film-stack, .media-duo .film-stack,
+  .exv-duo .film-stack .exv-media, .media-duo .film-stack .media-main,
+  .post-body .exv-duo .film-stack .exv-media { width: 100%; }
+  .exv-duo .vcover-wrap, .media-duo .vcover-wrap { --vcover-h: var(--duo-film-h); width: 100%; height: auto; aspect-ratio: 9 / 16; }
 }
 .exv-model { min-width: 0; background: #fff; border-radius: var(--radius); padding: 12px 12px 4px; box-shadow: 0 8px 24px rgba(22, 56, 117, 0.07); }
 .exv-model-h { margin: 2px 4px 6px; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; color: var(--navy); }
