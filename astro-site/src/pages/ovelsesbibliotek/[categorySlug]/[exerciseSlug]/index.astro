@@ -349,6 +349,12 @@ const mediaHtml = coverHtml && hasEarModel(exerciseSlug)
   .hero-wave { position: absolute; bottom: -2px; left: 0; width: 100%; line-height: 0; }
 
   .article-container { max-width: 720px; padding-top: 32px; padding-bottom: 60px; }
+  /* På PC står innholdet i samme venstrekant som overskriften over, så filmen
+     står midt under teksten i toppen (ikke midt på hele skjermen). */
+  @media (min-width: 1000px) {
+    .article-container { max-width: var(--max-width); }
+    .article-container > :global(*) { max-width: 720px; }
+  }
 
   .media-block { width: 100%; border-radius: var(--radius); object-fit: cover; aspect-ratio: 16/9; margin-bottom: 28px; }
   .media-block-light { aspect-ratio: 21/9; }
