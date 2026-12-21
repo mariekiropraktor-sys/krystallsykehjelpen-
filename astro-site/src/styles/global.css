@@ -114,6 +114,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   background: linear-gradient(165deg, var(--navy-2), var(--navy-deep));
   box-shadow: 0 10px 30px rgba(14, 38, 80, 0.16);
 }
+/* Fast bredde ut fra høyde × format. Safari på Mac regnet ellers bredden
+   til 0 når filmen står i en «fit-content»-boks (tomt felt på øvelsessidene). */
+.vcover-wrap:not(.is-landscape) { width: calc(var(--vcover-h) * (var(--vcover-ar, 9 / 16))); }
 .vcover-wrap.is-landscape { height: auto; width: 100%; }
 .vcover-video { display: block; width: 100%; height: 100%; object-fit: cover; background: transparent; }
 /* Litt lysere stillbilde før avspilling */
