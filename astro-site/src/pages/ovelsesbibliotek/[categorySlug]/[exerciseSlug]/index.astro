@@ -370,6 +370,21 @@ const mediaHtml = coverHtml && hasEarModel(exerciseSlug)
     background: var(--sky); border-radius: var(--radius); padding: 20px 22px;
     display: flex; gap: 14px; align-items: flex-start; margin: 24px 0;
   }
+  /* Boksene var like lyse som bakgrunnen og så ut til å sveve. Nå er de hvite kort
+     som forklaringen under filmen, med samme venstrekant. */
+  .article-container .callout { background: var(--paper); box-shadow: 0 8px 24px rgba(22, 56, 117, 0.07); }
+  .article-container .callout-icon { background: var(--sky); }
+  .article-container .callout + .callout { margin-top: -10px; }
+
+  /* Filmen og forklaringen under er ett kort: forklaringen er like bred som
+     filmen og henger fast under den. */
+  .article-container :global(.media-duo) { grid-template-columns: min-content; gap: 0; justify-content: center; margin-bottom: 32px; }
+  .article-container :global(.media-duo .exv-model) { width: 100%; max-width: none; border-radius: 0 0 var(--radius) var(--radius); padding: 14px 16px 12px; }
+  .article-container :global(.media-duo .exv-model-intro) { margin: 0; }
+  .article-container :global(.media-duo .vcover-wrap) { border-radius: var(--radius) var(--radius) 0 0; }
+  @media (min-width: 1000px) {
+    .article-container :global(.media-duo) { justify-content: start; }
+  }
   .callout-icon { width: 40px; height: 40px; border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .callout-icon svg { width: 20px; height: 20px; color: var(--navy-2); }
   .callout p { margin: 0; color: var(--ink); font-size: 0.94rem; }
