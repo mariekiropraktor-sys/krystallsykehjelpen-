@@ -225,6 +225,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (min-width: 720px) {
   .exv-duo .vcover-wrap, .media-duo .vcover-wrap { --vcover-h: min(72vh, 600px); }
 }
+/* PC: filmen er stående, så den blir bredere ved å bli høyere (ca. 30 % større) */
+@media (min-width: 1000px) {
+  .exv-duo .vcover-wrap, .media-duo .vcover-wrap { --vcover-h: min(86vh, 780px); }
+}
 .exv-model { min-width: 0; background: #fff; border-radius: var(--radius); padding: 12px 12px 4px; box-shadow: 0 8px 24px rgba(22, 56, 117, 0.07); }
 .exv-model-h { margin: 2px 4px 6px; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; color: var(--navy); }
 .exv-model .em .stage { box-shadow: none; padding: 0; }
