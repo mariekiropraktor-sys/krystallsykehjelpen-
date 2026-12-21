@@ -354,6 +354,10 @@ const mediaHtml = coverHtml && hasEarModel(exerciseSlug)
   @media (min-width: 1000px) {
     .article-container { max-width: var(--max-width); }
     .article-container > :global(*) { max-width: 720px; }
+    /* Filmen og forklaringsboksen står i samme venstrekant som tittelen (valgt av Marie 2026-12-21) */
+    .article-container :global(.media-duo .film-stack),
+    .article-container :global(.media-duo .exv-model) { justify-self: start; margin-left: 0; margin-right: auto; }
+    .article-container :global(.media-duo .vcover-wrap), .article-container > :global(.media-cover) { margin-left: 0; }
   }
 
   .media-block { width: 100%; border-radius: var(--radius); object-fit: cover; aspect-ratio: 16/9; margin-bottom: 28px; }
